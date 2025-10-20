@@ -6,6 +6,7 @@
 #include <iostream>
 #include <sstream>
 #include <vector>
+#include <cmath>
 
 using namespace std;
 
@@ -46,9 +47,9 @@ int main(int argc, char **argv){
         // getting file name and instantiate string line and a stream to read each line frome the file
         string fileName = argv[idx];
         for(int i = idx+1; i <= argc-1; i++){
-            bitsPerLevel.push_back(atoi(argv[i]));
+            bitsPerLevel.push_back(pow(2,atoi(argv[i])));
         }
-        
+
 
 
     }
