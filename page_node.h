@@ -4,9 +4,9 @@ using namespace std;
 #define PAGENODE_H
 class PageNode
 {
-    PageNode();
+    PageNode(int depth,int levelSize);
     PageTable *PageTablePtr;
-    int Depth;
+    int depth;
     PageNode **nextLevel;
 };
 #endif

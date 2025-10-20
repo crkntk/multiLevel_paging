@@ -48,6 +48,7 @@ int main(int argc, char **argv){
         for(int i = idx+1; i <= argc-1; i++){
             bitsPerLevel.push_back(atoi(argv[i]));
         }
+        
 
 
     }

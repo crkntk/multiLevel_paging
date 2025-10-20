@@ -7,11 +7,16 @@ using namespace std;
 class PageTable
 {
 public:
-    PageTable();
+    PageTable(vector <int> entryCount);
     int levelCount;
+    int currFrameNum;
     vector<int> BitMaskArr;
     vector<int> ShiftArr;
     vector<int> entryCount;
     PageNode *root;
+private:
+    void createMasks(int hexAddr);
+    void createShifts();
+    void createEntryCount();
 };
 #endif
