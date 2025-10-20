@@ -1,6 +1,41 @@
+#include <cmath>
 #include "page_table.h"
-
-
-PageTable::PageTable(ector <int> entryCount){
-    this->currFrame = 0;
+#include <vector>
+using namespace std;
+PageTable::PageTable(vector <int> bitsPerLevel, int bitSystem){
+    this->currFrameNum = 0;
+    int totalLevelCount = 0;
+    this->bitSystem = bitSystem;
+    for(int i = 0; i< bitsPerLevel.size(); i++){
+        int currBit = bitsPerLevel.at(i);
+        this->entryCount.push_back(pow(2, currBit));
+        totalLevelCount += currBit;
+    }
+    this->offset = bitSystem - totalLevelCount;
+    this->createTableArrays(bitsPerLevel);
+    this->root = new PageNode(0,this->entryCount.at(0));
+    //need to create masks
+}
+void PageTable::createTableArrays(vector <int> bitsPerLevel){
+    int totalProcessedBits = this->offset;
+    for(int i = bitsPerLevel.size() - 1; i>=0; i--){
+        int currBit = bitsPerLevel.at(i);
+        //add the entry level counts
+        this->entryCount.insert((this->entryCount).begin() + i, pow(2,currBit));
+        unsigned int aMask = 1;
+        unsigned int numOfMaskBits = currBit;
+        /* after the following loop, aMask will become 0xF */
+        for (int b = 1; b < numOfMaskBits; b++)
+        {
+        aMask = aMask << 1;
+        aMask = aMask | 1;
+        }
+        // Shift into appropriate position, for this example, shift to left by 4 bits
+        int leftShift = totalProcessedBits;
+        aMask = aMask << leftShift; // aMask will become 0xF0
+        this->ShiftArr.insert((this->ShiftArr).begin() + i,totalProcessedBits);
+        this->BitMaskArr.insert((this->BitMaskArr).begin() + i,aMask);
+        totalProcessedBits += currBit;
+        }
+    return;
 }

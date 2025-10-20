@@ -7,7 +7,7 @@ using namespace std;
 class PageTable
 {
 public:
-    PageTable(vector <int> entryCount);
+    PageTable(vector <int> bitsPerLevel,int bitSystem);
     int levelCount;
     int currFrameNum;
     vector<int> BitMaskArr;
@@ -15,8 +15,11 @@ public:
     vector<int> entryCount;
     PageNode *root;
 private:
-    void createMasks(int hexAddr);
-    void createShifts();
-    void createEntryCount();
+    void createMasks(vector <int> bitsPerLevel);
+    void createShifts(vector <int> bitsPerLevel);
+    void createEntryCount(vector <int> bitsPerLevel);
+    void createTableArrays(vector <int> bitsPerLevel);
+    int offset;
+    int bitSystem;
 };
 #endif
