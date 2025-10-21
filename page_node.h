@@ -6,8 +6,9 @@ class PageTable;
 class PageNode
 {
     public:
-        PageNode(PageTable* PageTablePtr,int depth,int levelSize);
+        PageNode(PageTable* pageTablePtr,int depth,int levelSize);
         PageTable *PageTablePtr;
+        Map* leafMapArr;
         int depth;
         PageNode **nextLevel;
         Map * searchMappedPfn(unsigned int virtualAddress);

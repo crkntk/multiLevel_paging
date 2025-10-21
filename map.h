@@ -3,7 +3,7 @@ using namespace std;
 #define MAP_H
 class Map
 {
+    Map();
     int frame;
-    bool valid;
 };
 #endif
