@@ -7,6 +7,7 @@
 #include <sstream>
 #include <vector>
 #include <cmath>
+#include "page_table.h"
 
 using namespace std;
 
@@ -46,10 +47,12 @@ int main(int argc, char **argv){
         vector<int> bitsPerLevel;
         // getting file name and instantiate string line and a stream to read each line frome the file
         string fileName = argv[idx];
+        int tableDepth = 0;
         for(int i = idx+1; i <= argc-1; i++){
             bitsPerLevel.push_back(atoi(argv[i]));
+            tableDepth += 1;
         }
-
+        PageTable* mainTable = new PageTable(bitsPerLevel,32,tableDepth);
 
 
     }

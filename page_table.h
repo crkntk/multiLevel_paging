@@ -1,5 +1,6 @@
 #include <vector>
 #include "page_node.h"
+#include "map.h"
 using namespace std;
 #ifndef PAGETABLE_H
 #define PAGETABLE_H
@@ -7,13 +8,17 @@ using namespace std;
 class PageTable
 {
 public:
-    PageTable(vector <int> bitsPerLevel,int bitSystem);
+    PageTable(vector <int> bitsPerLevel,int bitSystem, int tableDepth);
     int levelCount;
     int currFrameNum;
+    int tableDepth;
     vector<int> BitMaskArr;
     vector<int> ShiftArr;
     vector<int> entryCount;
     PageNode *root;
+    Map * searchMappedPfn(unsigned int virtualAddress);
+    void insertMapForVpn2Pfn (unsigned int virtualAddress, int frame);
+    unsigned int extractVPNFromVirtualAddress(unsigned int virtualAddress, unsigned int mask,unsigned int shift);
 private:
     void createMasks(vector <int> bitsPerLevel);
     void createShifts(vector <int> bitsPerLevel);
