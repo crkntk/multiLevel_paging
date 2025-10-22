@@ -38,11 +38,11 @@ Map *PageNode::searchMappedPfn(unsigned int virtualAddress){
 }
 else{
 Map* targetMap = (this->leafMapArr)[shiftedAddress];
-   if(targetMap!=){
-        return ;
+   if(targetMap->frame > 0){
+        return targetMap;
     }
-    else if(this->){
-
+    else{
+        return nullptr;
     }
 }
 }
