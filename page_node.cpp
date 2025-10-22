@@ -22,19 +22,29 @@ Map *PageNode::searchMappedPfn(unsigned int virtualAddress){
     unsigned int maskedAddr = virtualAddress & levelMask;
     int levelShift = (this->PageTablePtr->ShiftArr).at(this->depth);
     unsigned int shiftedAddress = maskedAddr >> levelShift;
-    
-    PageNode* targetNode = (this->nextLevel)[shiftedAddress];
+
     int tableDepth = (this->PageTablePtr->tableDepth);
+    if(this->depth < tableDepth ){
 
-    if(targetNode != nullptr && this->depth < tableDepth ){
+    PageNode* targetNode = (this->nextLevel)[shiftedAddress];
 
+    if(targetNode != nullptr){
+        return targetNode->searchMappedPfn(virtualAddress);
     }
-    else if(targetNode->leafMapArr != nullptr && (targetNode->leafMapArr)[] ){
+    else{
         return nullptr;
+    }
+
+}
+else{
+Map* targetMap = (this->leafMapArr)[shiftedAddress];
+   if(targetMap!=){
+        return ;
     }
     else if(this->){
 
     }
+}
 }
 void PageNode::insertMapForVpn2Pfn (unsigned int virtualAddress, int frame){
 
