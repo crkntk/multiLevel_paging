@@ -69,48 +69,49 @@ int main(int argc, char **argv)
             break;
         default:
             break;
-
-            int idx = optind;
-            vector<int> bitsPerLevel;
-            // getting file name and instantiate string line and a stream to read each line frome the file
-            string fileName = argv[idx];
-            int tableDepth = -1;
-            for (int i = idx + 1; i <= argc - 1; i++)
+        }
+    }
+    int idx = optind;
+    vector<int> bitsPerLevel;
+    // getting file name and instantiate string line and a stream to read each line frome the file
+    string fileName = argv[idx];
+    int tableDepth = -1;
+    for (int i = idx + 1; i <= argc - 1; i++)
+    {
+        bitsPerLevel.push_back(atoi(argv[i]));
+        tableDepth += 1;
+    }
+    PageTable *mainTable = new PageTable(bitsPerLevel, 32, tableDepth);
+    // file Parsing
+    string fileName = argv[idx];
+    p2AddrTr mtrace;
+    FILE *ptrFile;
+    unsigned int vAddr;
+    int addressCOunt = 0;
+    ptrFile = fopen(fileName.c_str(), "w");
+    priority_queue<LoadedPage *, std::vector<LoadedPage *>, LoadedPageComparator> LoadedPageQueue;
+    map<tuple<unsigned int, int>, LoadedPage *> LoadedPagesMap;
+    set<tuple<unsigned int, int>> LoadedIntervalPages;
+    // remember to use pointers for both containers this way you dont have to check if it exists
+    // since if the search returns null then it will trigger an insert and thats how we know
+    // if its in the set or not you dont have to actually check
+    while (NextAddress(ptrFile, &mtrace))
+    {
+        vAddr = mtrace.addr;
+        Map *targetMap = mainTable->searchMappedPfn(vAddr);
+        unsigned int VPN = mainTable->extractVPNFromVirtualAddress(vAddr, mainTable->fullVpnMask, 0);
+        if (targetMap != nullptr)
+        {
+            LoadedPage currLoadedPage = {
+                VPN,
+                targetMap->frame,
+            } LoadedPage *currLoadedPagePtr = {VPN, targetMap->frame};
+            LoadedPagesMap.insert({make_tuple(VPN, targetMap->frame), new LoadedPage()});
+        }
+        else
+        {
+            if (mainTable->currFrameNum < availableFrames)
             {
-                bitsPerLevel.push_back(atoi(argv[i]));
-                tableDepth += 1;
-            }
-            PageTable *mainTable = new PageTable(bitsPerLevel, 32, tableDepth);
-            // file Parsing
-            string fileName = argv[idx];
-            p2AddrTr mtrace;
-            FILE *ptrFile;
-            unsigned int vAddr;
-            int addressCOunt = 0;
-            ptrFile = fopen(fileName.c_str(), "w");
-            priority_queue<LoadedPage *, std::vector<LoadedPage *>, LoadedPageComparator> LoadedPageQueue;
-            map<tuple<unsigned int,int>, LoadedPage *> LoadedPagesMap;
-            set<tuple<unsigned int,int>> LoadedIntervalPages;
-            // remember to use pointers for both containers this way you dont have to check if it exists
-            // since if the search returns null then it will trigger an insert and thats how we know
-            // if its in the set or not you dont have to actually check
-            while (NextAddress(ptrFile, &mtrace))
-            {
-                vAddr = mtrace.addr;
-                Map *targetMap = mainTable->searchMappedPfn(vAddr);
-                unsigned int VPN = mainTable->extractVPNFromVirtualAddress(vAddr,mainTable->fullVpnMask,0)
-                if (targetMap != nullptr)
-                {
-                    LoadedPagesMap.insert(make_tuple())
-                }
-                else
-                {
-                    if (mainTable->currFrameNum < availableFrames)
-                    {
-                        
-                    }
-                    
-                }
             }
         }
     }
