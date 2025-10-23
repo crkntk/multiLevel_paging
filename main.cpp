@@ -8,6 +8,9 @@
 #include <vector>
 #include <cmath>
 #include <queue>
+#include <map>
+#include <set>
+#include <tuple>
 #include "page_table.h"
 #include "vaddr_tracereader.h"
 
@@ -86,7 +89,8 @@ int main(int argc, char **argv)
             int addressCOunt = 0;
             ptrFile = fopen(fileName.c_str(), "w");
             priority_queue<LoadedPage *, std::vector<LoadedPage *>, LoadedPageComparator> LoadedPageQueue;
-
+            map<tuple<unsigned int,int>, LoadedPage *> LoadedPagesMap;
+            set<tuple<unsigned int,int>> LoadedIntervalPages;
             // remember to use pointers for both containers this way you dont have to check if it exists
             // since if the search returns null then it will trigger an insert and thats how we know
             // if its in the set or not you dont have to actually check
@@ -94,17 +98,18 @@ int main(int argc, char **argv)
             {
                 vAddr = mtrace.addr;
                 Map *targetMap = mainTable->searchMappedPfn(vAddr);
+                unsigned int VPN = mainTable->extractVPNFromVirtualAddress(vAddr,mainTable->fullVpnMask,0)
                 if (targetMap != nullptr)
                 {
+                    LoadedPagesMap.insert(make_tuple())
                 }
                 else
                 {
                     if (mainTable->currFrameNum < availableFrames)
                     {
+                        
                     }
-                    else
-                    {
-                    }
+                    
                 }
             }
         }

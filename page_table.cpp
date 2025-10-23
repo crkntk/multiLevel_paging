@@ -23,12 +23,19 @@ PageTable::PageTable(vector<int> bitsPerLevel, int bitSystem, int tableDepth)
 void PageTable::createTableArrays(vector<int> bitsPerLevel)
 {
     int totalProcessedBits = this->offset;
+    unsigned int aMask = 1;
+    for (int b = 1; b < totalProcessedBits; b++)
+        {
+            aMask = aMask << 1;
+            aMask = aMask | 1;
+        }
+        this->fullVpnMask = aMask;
     for (int i = bitsPerLevel.size() - 1; i >= 0; i--)
     {
         int currBit = bitsPerLevel.at(i);
         // add the entry level counts
         this->entryCount.insert((this->entryCount).begin() + i, pow(2, currBit));
-        unsigned int aMask = 1;
+        aMask = 1;
         unsigned int numOfMaskBits = currBit;
         /* after the following loop, aMask will become 0xF */
         for (int b = 1; b < numOfMaskBits; b++)
@@ -55,4 +62,9 @@ void PageTable::insertMapForVpn2Pfn(unsigned int virtualAddress, int frame)
     this->currFrameNum += 1;
     this->root->insertMapForVpn2Pfn(virtualAddress, frame);
     return;
+}
+unsigned int PageTable::extractVPNFromVirtualAddress(unsigned int virtualAddress, unsigned int mask,unsigned int shift){
+    unsigned int maskedAddr = virtualAddress & mask;
+    unsigned int shiftedAddress = maskedAddr >> shift;
+    return shiftedAddress;
 }

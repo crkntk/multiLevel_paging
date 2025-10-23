@@ -12,6 +12,8 @@ public:
     int levelCount;
     int currFrameNum;
     int tableDepth;
+    int offset;
+    unsigned int fullVpnMask;
     vector<int> BitMaskArr;
     vector<int> ShiftArr;
     vector<int> entryCount;
@@ -24,7 +26,6 @@ private:
     void createShifts(vector <int> bitsPerLevel);
     void createEntryCount(vector <int> bitsPerLevel);
     void createTableArrays(vector <int> bitsPerLevel);
-    int offset;
     int bitSystem;
 };
 #endif
