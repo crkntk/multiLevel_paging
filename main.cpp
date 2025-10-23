@@ -11,7 +11,13 @@
 #include "vaddr_tracereader.h"
 
 using namespace std;
-
+struct LoadedPage
+{
+    unsigned int VPN;
+    int frameNum;
+    unsigned int bitString;
+    int lastAccessTime;
+};
 int main(int argc, char **argv)
 {
     bool processAll = true;
@@ -61,6 +67,7 @@ int main(int argc, char **argv)
             p2AddrTr mtrace;
             FILE *ptrFile;
             unsigned int vAddr;
+            int addressCOunt = 0;
             ptrFile = fopen(fileName.c_str(), "w");
             while (NextAddress(ptrFile, &mtrace))
             {
