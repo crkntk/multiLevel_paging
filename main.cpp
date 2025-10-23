@@ -7,6 +7,7 @@
 #include <sstream>
 #include <vector>
 #include <cmath>
+#include <queue>
 #include "page_table.h"
 #include "vaddr_tracereader.h"
 
@@ -17,6 +18,21 @@ struct LoadedPage
     int frameNum;
     unsigned int bitString;
     int lastAccessTime;
+};
+struct LoadedPageComparator
+{
+    bool operator()(const LoadedPage *higherPage, const LoadedPage *lowerPage) const
+    {
+        // This i sour comparator in order ot have stable sort in our IO/Blocked queueu
+        if (higherPage->bitString != lowerPage->bitString)
+        {
+            // this is normal comparison for ascending order if the value we are comparing is bigger
+            return higherPage->bitString > lowerPage->bitString;
+        }
+        // In this case the bursts are equal so we want to give priority to the process that was sent first
+        // by using its blcoked priority we set right before its intiation of IO time
+        return higherPage->lastAccessTime < lowerPage->lastAccessTime;
+    }
 };
 int main(int argc, char **argv)
 {
@@ -69,6 +85,11 @@ int main(int argc, char **argv)
             unsigned int vAddr;
             int addressCOunt = 0;
             ptrFile = fopen(fileName.c_str(), "w");
+            priority_queue<LoadedPage *, std::vector<LoadedPage *>, LoadedPageComparator> LoadedPageQueue;
+
+            // remember to use pointers for both containers this way you dont have to check if it exists
+            // since if the search returns null then it will trigger an insert and thats how we know
+            // if its in the set or not you dont have to actually check
             while (NextAddress(ptrFile, &mtrace))
             {
                 vAddr = mtrace.addr;
