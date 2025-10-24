@@ -130,24 +130,31 @@ int main(int argc, char **argv)
         }
         else
         {
+            int insertedFrame;
             if (mainTable->currFrameNum < availableFrames)
             {
                 mainTable->currFrameNum += 1;
                 mainTable->insertMapForVpn2Pfn(vAddr, mainTable->currFrameNum);
-                LoadedPage currLoadedPage = {
+                insertedFrame = mainTable->currFrameNum;
+            }
+            else{//trigger a replacement
+                unsigned int victimPageVPN = getVictimPage(&LoadedPagesMap);
+                LoadedPage *victimPage = LoadedPagesMap[victimPageVPN];
+                Map* victimMap = mainTable->searchMappedPfn(victimPage->VPN << mainTable->offset);
+                victimMap->frame = -1;
+                mainTable->insertMapForVpn2Pfn(vAddr,victimPage->frameNum);
+                insertedFrame = victimPage->frameNum;
+            }
+            LoadedPage currLoadedPage = {
                     VPN,
-                    targetMap->frame,
+                    insertedFrame,
                     1 << 15,
                     addressCount
                 };
                 LoadedPage *currLoadedPagePtr = &currLoadedPage;
                 LoadedPagesMap[VPN]=currLoadedPagePtr;
                 LoadedIntervalPages.insert(VPN);
-            }
-            else{//trigger a replacement
-                unsigned int victimPage = getVictimPage(&LoadedPagesMap);
-                
-            }
+            
         }
     }
     return 0;
