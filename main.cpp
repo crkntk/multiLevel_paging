@@ -13,6 +13,7 @@
 #include <tuple>
 #include "page_table.h"
 #include "vaddr_tracereader.h"
+#include "log_helpers.h"
 
 using namespace std;
 struct LoadedPage
@@ -114,7 +115,7 @@ int main(int argc, char **argv)
     // remember to use pointers for both containers this way you dont have to check if it exists
     // since if the search returns null then it will trigger an insert and thats how we know
     // if its in the set or not you dont have to actually check
-    while (NextAddress(ptrFile, &mtrace))
+    while (NextAddress(ptrFile, &mtrace) && addressCount < numProcesses)
     {
         addressCount +=1;
         bool intervalUpdate = (addressCount % intervalNFU) == 0;
