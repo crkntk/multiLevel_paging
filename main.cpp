@@ -37,6 +37,21 @@ struct LoadedPageComparator
         return higherPage->lastAccessTime < lowerPage->lastAccessTime;
     }
 };
+
+
+void updateStrings(map<unsigned int, LoadedPage*> *LoadedPagesMap, set<unsigned int> *LoadedIntervalPages,int bitSystem){
+unsigned int mostSignificantBit = 1 << (bitSystem-1);
+for(auto& loadedPage : *LoadedPagesMap){
+    unsigned int currBitString = (loadedPage.second->bitString) >> 1;
+    if(*(LoadedIntervalPages)->find(loadedPage.first) != *(LoadedIntervalPages)->end()){
+    loadedPage.second ->bitString = currBitString + mostSignificantBit;
+    }
+    else{
+        loadedPage.second ->bitString = currBitString;
+    }
+}
+}
+
 int main(int argc, char **argv)
 {
     bool processAll = true;
@@ -131,10 +146,9 @@ int main(int argc, char **argv)
                 LoadedIntervalPages.insert(VPN);
             }
             else{//trigger a replacement
-                
+
             }
         }
     }
-
     return 0;
 }
