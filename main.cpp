@@ -103,6 +103,10 @@ int main(int argc, char **argv)
         tableDepth += 1;
     }
     PageTable *mainTable = new PageTable(bitsPerLevel, 32, tableDepth);
+    //Logging for bitmask 
+    if(){
+        
+    }
     // file Parsing
     string fileName = argv[idx];
     p2AddrTr mtrace;
