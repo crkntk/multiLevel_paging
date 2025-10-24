@@ -105,7 +105,8 @@ int main(int argc, char **argv)
             LoadedPage currLoadedPage = {
                 VPN,
                 targetMap->frame,
-            } LoadedPage *currLoadedPagePtr = {VPN, targetMap->frame};
+            };
+            LoadedPage *currLoadedPagePtr = {VPN, targetMap->frame};
             LoadedPagesMap.insert({make_tuple(VPN, targetMap->frame), new LoadedPage()});
         }
         else
