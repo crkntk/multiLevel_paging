@@ -87,31 +87,51 @@ int main(int argc, char **argv)
     p2AddrTr mtrace;
     FILE *ptrFile;
     unsigned int vAddr;
-    int addressCOunt = 0;
+    int addressCount = 0;
     ptrFile = fopen(fileName.c_str(), "w");
     priority_queue<LoadedPage *, std::vector<LoadedPage *>, LoadedPageComparator> LoadedPageQueue;
-    map<tuple<unsigned int, int>, LoadedPage *> LoadedPagesMap;
-    set<tuple<unsigned int, int>> LoadedIntervalPages;
+    map<unsigned int, LoadedPage*> LoadedPagesMap;
+    set<unsigned int> LoadedIntervalPages;
     // remember to use pointers for both containers this way you dont have to check if it exists
     // since if the search returns null then it will trigger an insert and thats how we know
     // if its in the set or not you dont have to actually check
     while (NextAddress(ptrFile, &mtrace))
     {
+        addressCount +=1;
         vAddr = mtrace.addr;
         Map *targetMap = mainTable->searchMappedPfn(vAddr);
         unsigned int VPN = mainTable->extractVPNFromVirtualAddress(vAddr, mainTable->fullVpnMask, 0);
         if (targetMap != nullptr)
         {
-            LoadedPage currLoadedPage = {
-                VPN,
-                targetMap->frame,
-            } LoadedPage *currLoadedPagePtr = {VPN, targetMap->frame};
-            LoadedPagesMap.insert({make_tuple(VPN, targetMap->frame), new LoadedPage()});
+            if(LoadedPagesMap.find(VPN) == LoadedPagesMap.end()){
+                LoadedPage currLoadedPage = {
+                    VPN,
+                    targetMap->frame,
+                    1 << 15,
+                    addressCount
+                };
+                LoadedPage *currLoadedPagePtr = &currLoadedPage;
+                LoadedPagesMap[VPN]=currLoadedPagePtr;
+            }
+        LoadedIntervalPages.insert(VPN);
         }
         else
         {
             if (mainTable->currFrameNum < availableFrames)
             {
+                mainTable->insertMapForVpn2Pfn(vAddr);
+                LoadedPage currLoadedPage = {
+                    VPN,
+                    targetMap->frame,
+                    1 << 15,
+                    addressCount
+                };
+                LoadedPage *currLoadedPagePtr = &currLoadedPage;
+                LoadedPagesMap[VPN]=currLoadedPagePtr;
+                LoadedIntervalPages.insert(VPN);
+            }
+            else{//trigger a replacement
+                
             }
         }
     }
