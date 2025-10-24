@@ -57,9 +57,8 @@ Map *PageTable::searchMappedPfn(unsigned int virtualAddress)
 {
     return this->root->searchMappedPfn(virtualAddress);
 }
-void PageTable::insertMapForVpn2Pfn(unsigned int virtualAddress)
+void PageTable::insertMapForVpn2Pfn(unsigned int virtualAddress,int frame)
 {
-    this->currFrameNum += 1;
     this->root->insertMapForVpn2Pfn(virtualAddress, this->currFrameNum);
     return;
 }

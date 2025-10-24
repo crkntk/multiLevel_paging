@@ -20,7 +20,7 @@ public:
     vector<int> entryCount;
     PageNode *root;
     Map * searchMappedPfn(unsigned int virtualAddress);
-    void insertMapForVpn2Pfn (unsigned int virtualAddress);
+    void insertMapForVpn2Pfn (unsigned int virtualAddress,int frame);
     unsigned int extractVPNFromVirtualAddress(unsigned int virtualAddress, unsigned int mask,unsigned int shift);
 private:
     void createMasks(vector <int> bitsPerLevel);

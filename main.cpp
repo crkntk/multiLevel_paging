@@ -132,7 +132,8 @@ int main(int argc, char **argv)
         {
             if (mainTable->currFrameNum < availableFrames)
             {
-                mainTable->insertMapForVpn2Pfn(vAddr);
+                mainTable->currFrameNum += 1;
+                mainTable->insertMapForVpn2Pfn(vAddr, mainTable->currFrameNum);
                 LoadedPage currLoadedPage = {
                     VPN,
                     targetMap->frame,
