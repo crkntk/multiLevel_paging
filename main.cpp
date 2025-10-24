@@ -120,6 +120,7 @@ int main(int argc, char **argv)
         bool intervalUpdate = (addressCount % intervalNFU) == 0;
         if(intervalUpdate){
             updateBitStrings(&LoadedPagesMap,&LoadedIntervalPages,mainTable->bitSystem);
+            LoadedIntervalPages.clear();
         }
         vAddr = mtrace.addr;
         Map *targetMap = mainTable->searchMappedPfn(vAddr);
@@ -144,6 +145,7 @@ int main(int argc, char **argv)
                 victimMap->frame = -1;
                 mainTable->insertMapForVpn2Pfn(vAddr,victimPage->frameNum);
                 insertedFrame = victimPage->frameNum;
+                LoadedPagesMap.erase(victimPageVPN);
             }
             LoadedPage currLoadedPage = {
                     VPN,
