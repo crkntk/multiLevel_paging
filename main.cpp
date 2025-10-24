@@ -39,7 +39,7 @@ struct LoadedPageComparator
 };
 
 
-void updateStrings(map<unsigned int, LoadedPage*> *LoadedPagesMap, set<unsigned int> *LoadedIntervalPages,int bitSystem){
+void updateBitStrings(map<unsigned int, LoadedPage*,LoadedPageComparator> *LoadedPagesMap, set<unsigned int> *LoadedIntervalPages,int bitSystem){
 unsigned int mostSignificantBit = 1 << (bitSystem-1);
 for(auto& loadedPage : *LoadedPagesMap){
     unsigned int currBitString = (loadedPage.second->bitString) >> 1;
@@ -52,6 +52,11 @@ for(auto& loadedPage : *LoadedPagesMap){
 }
 }
 
+unsigned int getVictimPage(map<unsigned int, LoadedPage*, LoadedPageComparator> *LoadedPagesMap){
+for (auto& LoadedPage : *LoadedPagesMap) {
+        return LoadedPage.first;
+    }
+}
 int main(int argc, char **argv)
 {
     bool processAll = true;
@@ -104,8 +109,7 @@ int main(int argc, char **argv)
     unsigned int vAddr;
     int addressCount = 0;
     ptrFile = fopen(fileName.c_str(), "w");
-    priority_queue<LoadedPage *, std::vector<LoadedPage *>, LoadedPageComparator> LoadedPageQueue;
-    map<unsigned int, LoadedPage*> LoadedPagesMap;
+    map<unsigned int, LoadedPage*, LoadedPageComparator> LoadedPagesMap;
     set<unsigned int> LoadedIntervalPages;
     // remember to use pointers for both containers this way you dont have to check if it exists
     // since if the search returns null then it will trigger an insert and thats how we know
@@ -113,21 +117,15 @@ int main(int argc, char **argv)
     while (NextAddress(ptrFile, &mtrace))
     {
         addressCount +=1;
+        bool intervalUpdate = (addressCount % intervalNFU) == 0;
+        if(intervalUpdate){
+            updateBitStrings(&LoadedPagesMap,&LoadedIntervalPages,mainTable->bitSystem);
+        }
         vAddr = mtrace.addr;
         Map *targetMap = mainTable->searchMappedPfn(vAddr);
         unsigned int VPN = mainTable->extractVPNFromVirtualAddress(vAddr, mainTable->fullVpnMask, 0);
         if (targetMap != nullptr)
         {
-            if(LoadedPagesMap.find(VPN) == LoadedPagesMap.end()){
-                LoadedPage currLoadedPage = {
-                    VPN,
-                    targetMap->frame,
-                    1 << 15,
-                    addressCount
-                };
-                LoadedPage *currLoadedPagePtr = &currLoadedPage;
-                LoadedPagesMap[VPN]=currLoadedPagePtr;
-            }
         LoadedIntervalPages.insert(VPN);
         }
         else
@@ -146,7 +144,8 @@ int main(int argc, char **argv)
                 LoadedIntervalPages.insert(VPN);
             }
             else{//trigger a replacement
-
+                unsigned int victimPage = getVictimPage(&LoadedPagesMap);
+                
             }
         }
     }
