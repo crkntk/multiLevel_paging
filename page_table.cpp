@@ -22,9 +22,11 @@ PageTable::PageTable(vector<int> bitsPerLevel, int bitSystem, int tableDepth)
 
 void PageTable::createTableArrays(vector<int> bitsPerLevel)
 {
+    this->ShiftArr.resize(bitsPerLevel.size());
+    this->BitMaskArr.resize(bitsPerLevel.size());
     int totalProcessedBits = this->offset;
     unsigned int aMask = 1;
-    for (int b = 1; b < totalProcessedBits; b++)
+    for (int b = 1; b <= totalProcessedBits; b++)
     {
         aMask = aMask << 1;
         aMask = aMask | 1;
@@ -34,7 +36,6 @@ void PageTable::createTableArrays(vector<int> bitsPerLevel)
     {
         int currBit = bitsPerLevel.at(i);
         // add the entry level counts
-        this->entryCount.insert((this->entryCount).begin() + i, pow(2, currBit));
         aMask = 1;
         unsigned int numOfMaskBits = currBit;
         /* after the following loop, aMask will become 0xF */
@@ -46,8 +47,8 @@ void PageTable::createTableArrays(vector<int> bitsPerLevel)
         // Shift into appropriate position, for this example, shift to left by 4 bits
         int leftShift = totalProcessedBits;
         aMask = aMask << leftShift; // aMask will become 0xF0
-        this->ShiftArr.insert((this->ShiftArr).begin() + i, totalProcessedBits);
-        this->BitMaskArr.insert((this->BitMaskArr).begin() + i, aMask);
+        this->ShiftArr.at(i) = totalProcessedBits;
+        this->BitMaskArr.at(i) = aMask;
         totalProcessedBits += currBit;
     }
     return;

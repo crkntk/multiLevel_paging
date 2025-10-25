@@ -3,7 +3,7 @@
 #include "map.h"
 PageNode::PageNode(PageTable *pageTablePtr, int depth, int levelSize)
 {
-    this->PageTablePtr = PageTablePtr;
+    this->PageTablePtr = pageTablePtr;
     this->depth = depth;
     if (depth < pageTablePtr->tableDepth)
     {

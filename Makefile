@@ -7,10 +7,10 @@ CXX=g++
 CXXFLAGS=-std=c++11 -Wall -g3 -c
 
 # object files
-OBJS = log_helpers.o main.o pageTable.o pageNode.o logHelper.o vaddrTraceReader.o
+OBJS = map.o main.o page_table.o page_node.o log_helpers.o vaddr_tracereader.o
 
 # Program name
-PROGRAM = pagingwithptr
+PROGRAM = pagingwithpr
 
 # Rules format:
 # target : dependency1 dependency2 ... dependencyN
@@ -22,16 +22,16 @@ PROGRAM = pagingwithptr
 $(PROGRAM) : $(OBJS)
 	$(CXX) -o $(PROGRAM) $^
 
-pageTable.o: page_node.h map.h page_table.h page_table.cpp
+page_table.o: page_node.h map.h page_table.h page_table.cpp
 	$(CXX) $(CXXFLAGS) page_table.cpp
 
-pageNode.o : map.h page_node.h page_table.h page_node.cpp
+page_node.o : map.h page_node.h page_table.h page_node.cpp
 	$(CXX) $(CXXFLAGS) page_node.cpp
 map.o: map.h map.cpp
 	$(CXX) $(CXXFLAGS) map.cpp
-logHelper.o : log_helpers.h log_helpers.cpp
+log_helpers.o: log_helpers.h log_helpers.cpp
 	$(CXX) $(CXXFLAGS) log_helpers.cpp
-vaddrTraceReader.o : vaddr_tracereader.h vaddr_tracereader.cpp
+vaddr_tracereader.o : vaddr_tracereader.h vaddr_tracereader.cpp
 	$(CXX) $(CXXFLAGS) vaddr_tracereader.cpp
 
 main.o : page_table.h vaddr_tracereader.h log_helpers.h main.cpp

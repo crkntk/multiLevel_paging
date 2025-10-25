@@ -39,13 +39,13 @@ struct LoadedPageComparator
     }
 };
 
-void updateBitStrings(map<unsigned int, LoadedPage *, LoadedPageComparator> *LoadedPagesMap, set<unsigned int> *LoadedIntervalPages, int bitSystem)
+void updateBitStrings(map<unsigned int, LoadedPage *> &LoadedPagesMap, set<unsigned int> &LoadedIntervalPages, int bitSystem)
 {
     unsigned int mostSignificantBit = 1 << (bitSystem - 1);
-    for (auto &loadedPage : *LoadedPagesMap)
+    for (auto &loadedPage : LoadedPagesMap)
     {
         unsigned int currBitString = (loadedPage.second->bitString) >> 1;
-        if (*(LoadedIntervalPages)->find(loadedPage.first) != *(LoadedIntervalPages)->end())
+        if ((LoadedIntervalPages).find(loadedPage.first) != (LoadedIntervalPages).end())
         {
             loadedPage.second->bitString = currBitString | mostSignificantBit;
         }
@@ -56,12 +56,20 @@ void updateBitStrings(map<unsigned int, LoadedPage *, LoadedPageComparator> *Loa
     }
 }
 
-unsigned int getVictimPage(map<unsigned int, LoadedPage *, LoadedPageComparator> *LoadedPagesMap)
+unsigned int getVictimPage(map<unsigned int, LoadedPage *> *LoadedPagesMap)
 {
-    for (auto &LoadedPage : *LoadedPagesMap)
-    {
-        return LoadedPage.first;
+    LoadedPage *victimPage = LoadedPagesMap->at(0);
+    LoadedPage *currPage;
+    for(int i = 1; i < LoadedPagesMap->size(); i++){
+        currPage = LoadedPagesMap->at(i);
+        if(currPage->bitString < victimPage->bitString){
+            victimPage = &(*currPage);
+        }
+        else if (currPage->bitString == victimPage->bitString && currPage->lastAccessTime < victimPage->lastAccessTime){
+            victimPage = &(*currPage);
+        }
     }
+    return victimPage->VPN;
 }
 int main(int argc, char **argv)
 {
@@ -102,7 +110,7 @@ int main(int argc, char **argv)
     // getting file name and instantiate string line and a stream to read each line frome the file
     string fileName = argv[idx];
     int tableDepth = -1;
-    for (int i = idx + 1; i <= argc - 1; i++)
+    for (int i = idx+1; i < argc; ++i)
     {
         bitsPerLevel.push_back(atoi(argv[i]));
         tableDepth += 1;
@@ -125,11 +133,11 @@ int main(int argc, char **argv)
     FILE *ptrFile;
     unsigned int vAddr;
     int addressCount = 0;
-    ptrFile = fopen(fileName.c_str(), "w");
+    ptrFile = fopen(fileName.c_str(), "r");
 
     //no comparator needed will just need to iterate throught the whole list and compare
     //bit strings and last accessed times
-    map<unsigned int, LoadedPage *, LoadedPageComparator> LoadedPagesMap;
+    map<unsigned int, LoadedPage *> LoadedPagesMap;
     set<unsigned int> LoadedIntervalPages;
     int numPageHits = 0;
     int numPageRepl = 0;
@@ -148,12 +156,12 @@ int main(int argc, char **argv)
         unsigned int vicitmPageBitstring = 0;
         if (intervalUpdate)
         {
-            updateBitStrings(&LoadedPagesMap, &LoadedIntervalPages, mainTable->bitSystem);
+            updateBitStrings(LoadedPagesMap, LoadedIntervalPages, mainTable->bitSystem);
             LoadedIntervalPages.clear();
         }
         vAddr = mtrace.addr;
         Map *targetMap = mainTable->searchMappedPfn(vAddr);
-        unsigned int VPN = mainTable->extractVPNFromVirtualAddress(vAddr, mainTable->fullVpnMask, 0);
+        unsigned int VPN = mainTable->extractVPNFromVirtualAddress(vAddr, mainTable->fullVpnMask, mainTable->offset);
         unsigned int translatedAdd;
         unsigned int offsetHex = mainTable->extractOffsetFromVirtualAddress(vAddr);
         if (targetMap != nullptr)
@@ -188,13 +196,11 @@ int main(int argc, char **argv)
                 victimMap->frame = -1;
                 LoadedPagesMap.erase(victimPageVPN);
             }
-            LoadedPage currLoadedPage = {
+            LoadedPagesMap[VPN] =  new LoadedPage{
                 VPN,
                 insertedFrame,
                 1 << 15,
                 addressCount};
-            LoadedPage *currLoadedPagePtr = &currLoadedPage;
-            LoadedPagesMap[VPN] = currLoadedPagePtr;
             LoadedIntervalPages.insert(VPN);
             translatedAdd = (insertedFrame << mainTable->offset) | mainTable->extractOffsetFromVirtualAddress(vAddr);
         }
