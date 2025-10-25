@@ -129,6 +129,9 @@ int main(int argc, char **argv)
     ptrFile = fopen(fileName.c_str(), "w");
     map<unsigned int, LoadedPage *, LoadedPageComparator> LoadedPagesMap;
     set<unsigned int> LoadedIntervalPages;
+    int numPageHits = 0;
+    int numPageRepl = 0;
+    int numFramesAllocated = 0;
     // remember to use pointers for both containers this way you dont have to check if it exists
     // since if the search returns null then it will trigger an insert and thats how we know
     // if its in the set or not you dont have to actually check
@@ -154,6 +157,7 @@ int main(int argc, char **argv)
         if (targetMap != nullptr)
         {
             pageHit = true;
+            numPageHits+=1;
             LoadedIntervalPages.insert(VPN);
             LoadedPagesMap[VPN]->lastAccessTime = addressCount;
             unsigned int
@@ -165,12 +169,14 @@ int main(int argc, char **argv)
             int insertedFrame;
             if (mainTable->currFrameNum < availableFrames)
             {
+                numFramesAllocated += 1;
                 mainTable->currFrameNum += 1;
                 mainTable->insertMapForVpn2Pfn(vAddr, mainTable->currFrameNum);
                 insertedFrame = mainTable->currFrameNum;
             }
             else
             { // trigger a replacement
+                numPageRepl += 1;
                 victimPageVPN = getVictimPage(&LoadedPagesMap);
                 LoadedPage *victimPage = LoadedPagesMap[victimPageVPN];
                 vicitmPageBitstring = victimPage->bitString;
@@ -212,5 +218,9 @@ int main(int argc, char **argv)
             print_num_inHex(mainTable->extractOffsetFromVirtualAddress(vAddr));
         }
     }
-    return 0;
+    if (logMode == "summary"){
+            int numEntries = mainTable->countTableEntries(mainTable->root);
+            log_summary(pow(1,mainTable->offset),numPageRepl,numPageHits,addressCount,numFramesAllocated,numEntries);
+        }
+    return 1;
 }

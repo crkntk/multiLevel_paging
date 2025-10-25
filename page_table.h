@@ -23,6 +23,7 @@ public:
     void insertMapForVpn2Pfn(unsigned int virtualAddress, int frame);
     unsigned int extractVPNFromVirtualAddress(unsigned int virtualAddress, unsigned int mask, unsigned int shift);
     unsigned int extractOffsetFromVirtualAddress(unsigned int virtualAddress);
+    int countTableEntries(PageNode *parent);
 
 private:
     void createMasks(vector<int> bitsPerLevel);
