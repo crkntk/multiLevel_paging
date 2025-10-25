@@ -135,7 +135,12 @@ int main(int argc, char **argv)
     while (NextAddress(ptrFile, &mtrace) && addressCount < numProcesses)
     {
         addressCount += 1;
+        bool pageReplacement = false;
+        bool pageHit = false;
         bool intervalUpdate = (addressCount % intervalNFU) == 0;
+        Map *victimMap = nullptr;
+        unsigned int victimPageVPN = -1;
+        unsigned int vicitmPageBitstring = 0;
         if (intervalUpdate)
         {
             updateBitStrings(&LoadedPagesMap, &LoadedIntervalPages, mainTable->bitSystem);
@@ -148,6 +153,7 @@ int main(int argc, char **argv)
         unsigned int offsetHex = mainTable->extractOffsetFromVirtualAddress(vAddr);
         if (targetMap != nullptr)
         {
+            pageHit = true;
             LoadedIntervalPages.insert(VPN);
             LoadedPagesMap[VPN]->lastAccessTime = addressCount;
             unsigned int
@@ -155,6 +161,7 @@ int main(int argc, char **argv)
         }
         else
         {
+            pageHit == false;
             int insertedFrame;
             if (mainTable->currFrameNum < availableFrames)
             {
@@ -164,12 +171,13 @@ int main(int argc, char **argv)
             }
             else
             { // trigger a replacement
-                unsigned int victimPageVPN = getVictimPage(&LoadedPagesMap);
+                victimPageVPN = getVictimPage(&LoadedPagesMap);
                 LoadedPage *victimPage = LoadedPagesMap[victimPageVPN];
-                Map *victimMap = mainTable->searchMappedPfn(victimPage->VPN << mainTable->offset);
-                victimMap->frame = -1;
+                vicitmPageBitstring = victimPage->bitString;
+                victimMap = mainTable->searchMappedPfn(victimPage->VPN << mainTable->offset);
                 mainTable->insertMapForVpn2Pfn(vAddr, victimPage->frameNum);
                 insertedFrame = victimPage->frameNum;
+                victimMap->frame = -1;
                 LoadedPagesMap.erase(victimPageVPN);
             }
             LoadedPage currLoadedPage = {
@@ -182,9 +190,26 @@ int main(int argc, char **argv)
             LoadedIntervalPages.insert(VPN);
             translatedAdd = (insertedFrame << mainTable->offset) | mainTable->extractOffsetFromVirtualAddress(vAddr);
         }
+        //logging
         if (logMode == "va2pa")
         {
             log_va2pa(vAddr, translatedAdd);
+        }
+        else if(logMode == "vpns_pfn"){
+            unsigned int levelVpnArr[mainTable->tableDepth];
+            for(int i =0; i<mainTable->tableDepth; i++){
+                unsigned int mask = mainTable->BitMaskArr.at(i);
+                int shift = mainTable->ShiftArr.at(i);
+                unsigned int levelVpn = mainTable->root->extractVPNFromVirtualAddress(vAddr,mask,shift);
+                levelVpnArr[i] = levelVpn;
+            }
+            log_vpns_pfn(mainTable->tableDepth,levelVpnArr,translatedAdd >> mainTable->offset);
+        }
+        else if(logMode=="vpn2pfn_pr"){
+            log_mapping(VPN,translatedAdd,victimPageVPN,vicitmPageBitstring,pageHit);
+        }
+        else if (logMode == "offset"){
+            print_num_inHex(mainTable->extractOffsetFromVirtualAddress(vAddr));
         }
     }
     return 0;

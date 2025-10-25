@@ -13,6 +13,6 @@ public:
     PageNode **nextLevel;
     Map *searchMappedPfn(unsigned int virtualAddress);
     void insertMapForVpn2Pfn(unsigned int virtualAddress, int frame);
-    unsigned int extractVPNFromVirtualAddress(unsigned int virtualAddress, unsigned int mask, unsigned int shift);
+    static unsigned int extractVPNFromVirtualAddress(unsigned int virtualAddress, unsigned int mask, unsigned int shift);
 };
 #endif
