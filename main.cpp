@@ -126,6 +126,9 @@ int main(int argc, char **argv)
     unsigned int vAddr;
     int addressCount = 0;
     ptrFile = fopen(fileName.c_str(), "w");
+
+    //no comparator needed will just need to iterate throught the whole list and compare
+    //bit strings and last accessed times
     map<unsigned int, LoadedPage *, LoadedPageComparator> LoadedPagesMap;
     set<unsigned int> LoadedIntervalPages;
     int numPageHits = 0;
