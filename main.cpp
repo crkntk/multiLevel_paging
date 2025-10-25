@@ -47,7 +47,7 @@ void updateBitStrings(map<unsigned int, LoadedPage *, LoadedPageComparator> *Loa
         unsigned int currBitString = (loadedPage.second->bitString) >> 1;
         if (*(LoadedIntervalPages)->find(loadedPage.first) != *(LoadedIntervalPages)->end())
         {
-            loadedPage.second->bitString = currBitString + mostSignificantBit;
+            loadedPage.second->bitString = currBitString | mostSignificantBit;
         }
         else
         {
@@ -109,8 +109,16 @@ int main(int argc, char **argv)
     }
     PageTable *mainTable = new PageTable(bitsPerLevel, 32, tableDepth);
     // Logging for bitmask
-    if ()
+    if (logMode == "bitmasks")
     {
+
+        unsigned int masksArray[mainTable->tableDepth];
+        for (int i = 0; (mainTable->tableDepth); i++)
+        {
+            masksArray[i] = mainTable->BitMaskArr.at(i);
+        }
+        log_bitmasks(mainTable->tableDepth, masksArray);
+        return 1;
     }
     // file Parsing
     string fileName = argv[idx];
@@ -136,9 +144,14 @@ int main(int argc, char **argv)
         vAddr = mtrace.addr;
         Map *targetMap = mainTable->searchMappedPfn(vAddr);
         unsigned int VPN = mainTable->extractVPNFromVirtualAddress(vAddr, mainTable->fullVpnMask, 0);
+        unsigned int translatedAdd;
+        unsigned int offsetHex = mainTable->extractOffsetFromVirtualAddress(vAddr);
         if (targetMap != nullptr)
         {
             LoadedIntervalPages.insert(VPN);
+            LoadedPagesMap[VPN]->lastAccessTime = addressCount;
+            unsigned int
+                translatedAdd = (targetMap->frame << mainTable->offset) | mainTable->extractOffsetFromVirtualAddress(vAddr);
         }
         else
         {
@@ -167,6 +180,11 @@ int main(int argc, char **argv)
             LoadedPage *currLoadedPagePtr = &currLoadedPage;
             LoadedPagesMap[VPN] = currLoadedPagePtr;
             LoadedIntervalPages.insert(VPN);
+            translatedAdd = (insertedFrame << mainTable->offset) | mainTable->extractOffsetFromVirtualAddress(vAddr);
+        }
+        if (logMode == "va2pa")
+        {
+            log_va2pa(vAddr, translatedAdd);
         }
     }
     return 0;

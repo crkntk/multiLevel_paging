@@ -25,11 +25,11 @@ void PageTable::createTableArrays(vector<int> bitsPerLevel)
     int totalProcessedBits = this->offset;
     unsigned int aMask = 1;
     for (int b = 1; b < totalProcessedBits; b++)
-        {
-            aMask = aMask << 1;
-            aMask = aMask | 1;
-        }
-        this->fullVpnMask = aMask;
+    {
+        aMask = aMask << 1;
+        aMask = aMask | 1;
+    }
+    this->fullVpnMask = aMask;
     for (int i = bitsPerLevel.size() - 1; i >= 0; i--)
     {
         int currBit = bitsPerLevel.at(i);
@@ -57,13 +57,23 @@ Map *PageTable::searchMappedPfn(unsigned int virtualAddress)
 {
     return this->root->searchMappedPfn(virtualAddress);
 }
-void PageTable::insertMapForVpn2Pfn(unsigned int virtualAddress,int frame)
+void PageTable::insertMapForVpn2Pfn(unsigned int virtualAddress, int frame)
 {
     this->root->insertMapForVpn2Pfn(virtualAddress, this->currFrameNum);
     return;
 }
-unsigned int PageTable::extractVPNFromVirtualAddress(unsigned int virtualAddress, unsigned int mask,unsigned int shift){
+unsigned int PageTable::extractVPNFromVirtualAddress(unsigned int virtualAddress, unsigned int mask, unsigned int shift)
+{
     unsigned int maskedAddr = virtualAddress & mask;
     unsigned int shiftedAddress = maskedAddr >> shift;
     return shiftedAddress;
+}
+unsigned int PageTable::extractOffsetFromVirtualAddress(unsigned int virtualAddress)
+{
+    unsigned int fullMask = 0;
+    for (unsigned int mask : this->BitMaskArr)
+    {
+        fullMask += mask;
+    }
+    return (~fullMask) & virtualAddress;
 }
