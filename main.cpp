@@ -220,7 +220,7 @@ int main(int argc, char **argv)
     }
     if (logMode == "summary"){
             int numEntries = mainTable->countTableEntries(mainTable->root);
-            log_summary(pow(1,mainTable->offset),numPageRepl,numPageHits,addressCount,numFramesAllocated,numEntries);
+            log_summary(pow(2,mainTable->offset),numPageRepl,numPageHits,addressCount,numFramesAllocated,numEntries);
         }
     return 1;
 }
