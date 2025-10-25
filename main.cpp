@@ -71,7 +71,7 @@ int main(int argc, char **argv)
     int intervalNFU = 10;
     string logMode = "summary";
     int option; /* command line switch */
-    while ((option = getopt(argc, argv, "n:f:b:l")) != -1)
+    while ((option = getopt(argc, argv, "n:f:b:l:")) != -1)
     {
         /* If the option has an argument, optarg is set to point to the
          * argument associated with the option.  For example, if
@@ -121,7 +121,6 @@ int main(int argc, char **argv)
         return 1;
     }
     // file Parsing
-    string fileName = argv[idx];
     p2AddrTr mtrace;
     FILE *ptrFile;
     unsigned int vAddr;
@@ -165,7 +164,7 @@ int main(int argc, char **argv)
         }
         else
         {
-            pageHit == false;
+            pageHit = false;
             int insertedFrame;
             if (mainTable->currFrameNum < availableFrames)
             {
