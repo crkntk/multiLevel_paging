@@ -65,8 +65,7 @@ void PageTable::insertMapForVpn2Pfn(unsigned int virtualAddress, int frame)
 }
 unsigned int PageTable::extractVPNFromVirtualAddress(unsigned int virtualAddress, unsigned int mask, unsigned int shift)
 {
-    unsigned int maskedAddr = virtualAddress & mask;
-    unsigned int shiftedAddress = maskedAddr >> shift;
+    unsigned int shiftedAddress = virtualAddress >> shift;
     return shiftedAddress;
 }
 unsigned int PageTable::extractOffsetFromVirtualAddress(unsigned int virtualAddress)

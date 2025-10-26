@@ -166,23 +166,24 @@ int main(int argc, char **argv)
         unsigned int offsetHex = mainTable->extractOffsetFromVirtualAddress(vAddr);
         if (targetMap != nullptr)
         {
+            //cout << "PageHit" << endl;
             pageHit = true;
             numPageHits+=1;
             LoadedIntervalPages.insert(VPN);
             LoadedPagesMap[VPN]->lastAccessTime = addressCount;
-            unsigned int
-                translatedAdd = (targetMap->frame << mainTable->offset) | mainTable->extractOffsetFromVirtualAddress(vAddr);
+            translatedAdd = (targetMap->frame << mainTable->offset) | mainTable->extractOffsetFromVirtualAddress(vAddr);
         }
         else
         {
+            //cout << "PageMiss" << endl;
             pageHit = false;
             int insertedFrame;
             if (mainTable->currFrameNum < availableFrames)
             {
                 numFramesAllocated += 1;
-                mainTable->currFrameNum += 1;
                 mainTable->insertMapForVpn2Pfn(vAddr, mainTable->currFrameNum);
                 insertedFrame = mainTable->currFrameNum;
+                mainTable->currFrameNum += 1;
             }
             else
             { // trigger a replacement
@@ -210,14 +211,14 @@ int main(int argc, char **argv)
             log_va2pa(vAddr, translatedAdd);
         }
         else if(logMode == "vpns_pfn"){
-            unsigned int levelVpnArr[mainTable->tableDepth];
-            for(int i =0; i<mainTable->tableDepth; i++){
+            unsigned int levelVpnArr[mainTable->tableDepth + 1];
+            for(int i =0; i<=mainTable->tableDepth; ++i){
                 unsigned int mask = mainTable->BitMaskArr.at(i);
                 int shift = mainTable->ShiftArr.at(i);
                 unsigned int levelVpn = mainTable->root->extractVPNFromVirtualAddress(vAddr,mask,shift);
                 levelVpnArr[i] = levelVpn;
             }
-            log_vpns_pfn(mainTable->tableDepth,levelVpnArr,translatedAdd >> mainTable->offset);
+            log_vpns_pfn(mainTable->tableDepth + 1,levelVpnArr,translatedAdd >> mainTable->offset);
         }
         else if(logMode=="vpn2pfn_pr"){
             log_mapping(VPN,translatedAdd,victimPageVPN,vicitmPageBitstring,pageHit);

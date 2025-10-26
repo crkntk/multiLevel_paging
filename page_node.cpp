@@ -46,7 +46,7 @@ Map *PageNode::searchMappedPfn(unsigned int virtualAddress)
     else
     {
         Map *targetMap = (this->leafMapArr)[shiftedAddress];
-        if (targetMap->frame > 0)
+        if (targetMap && targetMap->frame >= 0)
         {
             return targetMap;
         }
