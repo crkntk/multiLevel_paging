@@ -135,21 +135,23 @@ int main(int argc, char **argv)
     int tableDepth = -1;
     int currBit;
     int totalBits = 0;
+    int levelNumber = 0;
     for (int i = idx + 1; i < argc; ++i)
     {
         currBit = atoi(argv[i]);
         totalBits += currBit;
         if (currBit < 1)
         {
-            cout << "Level" << i << " page table must be at least 1 bit" << endl;
+            cout << "Level " << levelNumber << " page table must be at least 1 bit" << endl;
             exit(1);
         }
         bitsPerLevel.push_back(currBit);
         tableDepth += 1;
+        levelNumber += 1;
     }
     if (totalBits > 28)
     {
-        cout << "Too many bits in page tables" << endl;
+        cout << "Too many bits used in page tables" << endl;
         exit(1);
     }
     PageTable *mainTable = new PageTable(bitsPerLevel, 32, tableDepth);
@@ -157,20 +159,20 @@ int main(int argc, char **argv)
     if (logMode == "bitmasks")
     {
 
-        unsigned int masksArray[mainTable->tableDepth];
+        unsigned int masksArray[mainTable->tableDepth + 1];
         for (int i = 0; i <= (mainTable->tableDepth); i++)
         {
             masksArray[i] = mainTable->BitMaskArr.at(i);
         }
         log_bitmasks(mainTable->tableDepth + 1, masksArray);
-        return 1;
+        return 0;
     }
     // file Parsing
     p2AddrTr mtrace;
     FILE *ptrFile;
     unsigned int vAddr;
     int addressCount = 0;
-    ptrFile = fopen(fileName.c_str(), "r");
+    ptrFile = fopen(fileName.c_str(), "rb");
     if (ptrFile == NULL)
     {
         cout << "Unable to open <<" << fileName.c_str() << ">>" << endl;
@@ -196,7 +198,6 @@ int main(int argc, char **argv)
         unsigned int victimPageVPN = -1;
         unsigned int vicitmPageBitstring = 0;
         vAddr = mtrace.addr;
-        Map *targetMap = mainTable->searchMappedPfn(vAddr);
         unsigned int VPN = mainTable->extractVPNFromVirtualAddress(vAddr, mainTable->fullVpnMask, mainTable->offset);
         unsigned int translatedAdd;
         unsigned int offsetHex = mainTable->extractOffsetFromVirtualAddress(vAddr);
@@ -206,6 +207,7 @@ int main(int argc, char **argv)
             updateBitStrings(LoadedPagesMap, LoadedIntervalPages, 16);
             LoadedIntervalPages.clear();
         }
+        Map *targetMap = mainTable->searchMappedPfn(vAddr);
         if (targetMap != nullptr)
         {
             // cout << "PageHit" << endl;

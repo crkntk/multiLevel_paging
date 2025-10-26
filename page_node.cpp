@@ -12,6 +12,7 @@ PageNode::PageNode(PageTable *pageTablePtr, int depth, int levelSize)
         {
             (this->nextLevel)[i] = nullptr;
         }
+        this->leafMapArr = nullptr;
     }
     else
     {
@@ -20,6 +21,7 @@ PageNode::PageNode(PageTable *pageTablePtr, int depth, int levelSize)
         {
             this->leafMapArr[i] = new Map();
         }
+        this->nextLevel = nullptr;
     }
 }
 Map *PageNode::searchMappedPfn(unsigned int virtualAddress)
