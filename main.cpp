@@ -58,10 +58,14 @@ void updateBitStrings(map<unsigned int, LoadedPage *> &LoadedPagesMap, set<unsig
 
 unsigned int getVictimPage(map<unsigned int, LoadedPage *> *LoadedPagesMap)
 {
-    LoadedPage *victimPage = LoadedPagesMap->at(0);
+    auto pagesIterator = (*LoadedPagesMap).begin();
+    LoadedPage *victimPage = pagesIterator->second;
     LoadedPage *currPage;
-    for(int i = 1; i < LoadedPagesMap->size(); i++){
-        currPage = LoadedPagesMap->at(i);
+    for(const auto& pagePair : *LoadedPagesMap){
+        currPage = pagePair.second;
+        if(pagePair.first == victimPage->VPN){
+            continue;
+        }
         if(currPage->bitString < victimPage->bitString){
             victimPage = &(*currPage);
         }
