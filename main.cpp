@@ -121,11 +121,11 @@ int main(int argc, char **argv)
     {
 
         unsigned int masksArray[mainTable->tableDepth];
-        for (int i = 0; (mainTable->tableDepth); i++)
+        for (int i = 0; i <= (mainTable->tableDepth); i++)
         {
             masksArray[i] = mainTable->BitMaskArr.at(i);
         }
-        log_bitmasks(mainTable->tableDepth, masksArray);
+        log_bitmasks(mainTable->tableDepth+1, masksArray);
         return 1;
     }
     // file Parsing
@@ -145,7 +145,7 @@ int main(int argc, char **argv)
     // remember to use pointers for both containers this way you dont have to check if it exists
     // since if the search returns null then it will trigger an insert and thats how we know
     // if its in the set or not you dont have to actually check
-    while (NextAddress(ptrFile, &mtrace) && addressCount < numProcesses)
+    while (NextAddress(ptrFile, &mtrace) && (processAll || addressCount < numProcesses))
     {
         addressCount += 1;
         bool pageReplacement = false;
