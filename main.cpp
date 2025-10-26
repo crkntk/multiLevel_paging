@@ -82,7 +82,7 @@ unsigned int getVictimPage(map<unsigned int, LoadedPage *> *LoadedPagesMap)
 int main(int argc, char **argv)
 {
     bool processAll = true;
-    int numProcesses;
+    int numProcesses = 0;
     int availableFrames = 999999;
     int intervalNFU = 10;
     string logMode = "summary";
@@ -113,9 +113,9 @@ int main(int argc, char **argv)
             break;
         }
     }
-    if (numProcesses < 1)
+    if (!processAll && (numProcesses < 1))
     {
-        cout << "Number of memory accesses msut be a number and greater than 0" << endl;
+        cout << "Number of memory accesses must be a number and greater than 0" << endl;
         exit(1);
     }
     if (availableFrames < 1)
@@ -174,6 +174,7 @@ int main(int argc, char **argv)
     if (ptrFile == NULL)
     {
         cout << "Unable to open <<" << fileName.c_str() << ">>" << endl;
+        exit(1);
     }
     // no comparator needed will just need to iterate throught the whole list and compare
     // bit strings and last accessed times
@@ -275,5 +276,5 @@ int main(int argc, char **argv)
         int numEntries = mainTable->countTableEntries(mainTable->root);
         log_summary(pow(2, mainTable->offset), numPageRepl, numPageHits, addressCount, numFramesAllocated, numEntries);
     }
-    return 1;
+    return 0;
 }
