@@ -113,15 +113,44 @@ int main(int argc, char **argv)
             break;
         }
     }
+    if (numProcesses < 1)
+    {
+        cout << "Number of memory accesses msut be a number and greater than 0" << endl;
+        exit(1);
+    }
+    if (availableFrames < 1)
+    {
+        cout << "Number of available frames must be a number and greater than 0" << endl;
+        exit(1);
+    }
+    if (intervalNFU < 1)
+    {
+        cout << "Bit string update interval must be a number and greater than 0" << endl;
+        exit(1);
+    }
     int idx = optind;
     vector<int> bitsPerLevel;
     // getting file name and instantiate string line and a stream to read each line frome the file
     string fileName = argv[idx];
     int tableDepth = -1;
+    int currBit;
+    int totalBits = 0;
     for (int i = idx + 1; i < argc; ++i)
     {
-        bitsPerLevel.push_back(atoi(argv[i]));
+        currBit = atoi(argv[i]);
+        totalBits += currBit;
+        if (currBit < 1)
+        {
+            cout << "Level" << i << " page table must be at least 1 bit" << endl;
+            exit(1);
+        }
+        bitsPerLevel.push_back(currBit);
         tableDepth += 1;
+    }
+    if (totalBits > 28)
+    {
+        cout << "Too many bits in page tables" << endl;
+        exit(1);
     }
     PageTable *mainTable = new PageTable(bitsPerLevel, 32, tableDepth);
     // Logging for bitmask
@@ -142,7 +171,10 @@ int main(int argc, char **argv)
     unsigned int vAddr;
     int addressCount = 0;
     ptrFile = fopen(fileName.c_str(), "r");
-
+    if (ptrFile == NULL)
+    {
+        cout << "Unable to open <<" << fileName.c_str() << ">>" << endl;
+    }
     // no comparator needed will just need to iterate throught the whole list and compare
     // bit strings and last accessed times
     map<unsigned int, LoadedPage *> LoadedPagesMap;
