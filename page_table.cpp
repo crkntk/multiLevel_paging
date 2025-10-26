@@ -78,22 +78,20 @@ unsigned int PageTable::extractOffsetFromVirtualAddress(unsigned int virtualAddr
     return (~fullMask) & virtualAddress;
 }
 
-int PageTable::countTableEntries(PageNode *parent){
-    int count = 0;
-    if(parent->leafMapArr != nullptr){
-        int leafLevelSize = this->entryCount.at(this->tableDepth-1);
-        for(int i = 0; i < leafLevelSize;i++){
-            if(parent->leafMapArr[i]!=nullptr){
-                count +=1;
-            }
-        }
-        return count;
+int PageTable::countTableEntries(PageNode *parent)
+{
+    if (parent->leafMapArr != nullptr)
+    {
+        int leafLevelSize = this->entryCount.at(this->tableDepth);
+        return leafLevelSize;
     }
     int nodeChildrenSize = this->entryCount.at(parent->depth);
-    
-    for(int i=0; i<nodeChildrenSize; i++){
-        if(parent->nextLevel[i] != nullptr){
-            count = count + countTableEntries(parent->nextLevel[i]) + 1;
+    int count = nodeChildrenSize;
+    for (int i = 0; i < nodeChildrenSize; i++)
+    {
+        if (parent->nextLevel[i] != nullptr)
+        {
+            count = count + countTableEntries(parent->nextLevel[i]);
         }
     }
     return count;
