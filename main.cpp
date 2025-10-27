@@ -221,47 +221,51 @@ int main(int argc, char **argv)
             updateBitStrings(LoadedPagesMap, LoadedIntervalPages, BITSTRINGBITS);
             LoadedIntervalPages.clear(); // clear our set for next interval
         }
-        Map *targetMap = mainTable->searchMappedPfn(vAddr);
+        Map *targetMap = mainTable->searchMappedPfn(vAddr); // Search our page table for the virtual address
         if (targetMap != nullptr)
         {
-            // cout << "PageHit" << endl;
-            pageHit = true;
-            numPageHits += 1;
-            LoadedPagesMap[VPN]->lastAccessTime = addressCount;
-            translatedAdd = (targetMap->frame << mainTable->offset) | mainTable->extractOffsetFromVirtualAddress(vAddr);
+            // If we return a map object in our search on our page table then it was found
+            pageHit = true;                                                                                              // set address hit flage to ture
+            numPageHits += 1;                                                                                            // increase number of hits
+            LoadedPagesMap[VPN]->lastAccessTime = addressCount;                                                          // Updated our last access time in our loaded pages map to amount of addresses processed so far
+            translatedAdd = (targetMap->frame << mainTable->offset) | mainTable->extractOffsetFromVirtualAddress(vAddr); // We use our page table frame with our virtual address offset to get our physical translated address
         }
         else
         {
-            // cout << "PageMiss" << endl;
-            pageHit = false;
-            int insertedFrame;
+            // branch if our return after search was null pointer then it means address was not found and needs to be inserted
+            pageHit = false;   // set hit search flag to false
+            int insertedFrame; // the frame number inserted. This could be a page replacement
             if (mainTable->currFrameNum < availableFrames)
             {
-                numFramesAllocated += 1;
-                mainTable->insertMapForVpn2Pfn(vAddr, mainTable->currFrameNum);
-                insertedFrame = mainTable->currFrameNum;
-                mainTable->currFrameNum += 1;
+                // Bring if we are still withing the range of our availble frames for our page table
+                numFramesAllocated += 1;                                        // Increase our frames allocated
+                mainTable->insertMapForVpn2Pfn(vAddr, mainTable->currFrameNum); // Insert teh virtual address with the frame
+                insertedFrame = mainTable->currFrameNum;                        // set inserted frame number to the frame inserted
+                mainTable->currFrameNum += 1;                                   // Change the tables current frame for later insertions
             }
             else
-            { // trigger a replacement
-                numPageRepl += 1;
-                victimPageVPN = getVictimPage(&LoadedPagesMap);
-                LoadedPage *victimPage = LoadedPagesMap[victimPageVPN];
-                vicitmPageBitstring = victimPage->bitString;
-                victimMap = mainTable->searchMappedPfn(victimPage->VPN << mainTable->offset);
-                mainTable->insertMapForVpn2Pfn(vAddr, victimPage->frameNum);
-                insertedFrame = victimPage->frameNum;
-                victimMap->frame = -1;
-                LoadedPagesMap.erase(victimPageVPN);
+            {
+                // If our available frames are not within the range then we need to trigger a page replacement
+                numPageRepl += 1;                                                             // Increase the number of page replacements
+                victimPageVPN = getVictimPage(&LoadedPagesMap);                               // Find a page to replace vpn in our pagetable using the laoded pages and bitstrings and last access times
+                LoadedPage *victimPage = LoadedPagesMap[victimPageVPN];                       // get the victim page from our loaded pages map
+                vicitmPageBitstring = victimPage->bitString;                                  // Get the victim page bit string for logging
+                victimMap = mainTable->searchMappedPfn(victimPage->VPN << mainTable->offset); // Search page table for vicitme frame map structure to get the frame number to replace
+                mainTable->insertMapForVpn2Pfn(vAddr, victimPage->frameNum);                  // Insert new page with the victim frames number
+                insertedFrame = victimPage->frameNum;                                         // save the inserted replaced frame number
+                victimMap->frame = -1;                                                        // Invalidate the victime frames map structure in page table. -1 means its invalid
+                LoadedPagesMap.erase(victimPageVPN);                                          // erase the vpn from our loaded pages mapp
             }
+            // Created a loadded page object for hte new address that was inserted
             LoadedPagesMap[VPN] = new LoadedPage{
-                VPN,
-                insertedFrame,
-                1 << 15,
-                addressCount};
-            translatedAdd = (insertedFrame << mainTable->offset) | mainTable->extractOffsetFromVirtualAddress(vAddr);
+                VPN,                      // virtual page number
+                insertedFrame,            // frame that was inserted
+                1 << (BITSTRINGBITS - 1), // default value for our bit string
+                addressCount              // for last access is the current address count
+            };
+            translatedAdd = (insertedFrame << mainTable->offset) | mainTable->extractOffsetFromVirtualAddress(vAddr); // Translation of our inserted address using fram number and the extracted offset
         }
-        // logging
+        // Logging for our virtual addresses output input arguments
         if (logMode == "va2pa")
         {
             log_va2pa(vAddr, translatedAdd);
