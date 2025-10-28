@@ -44,6 +44,7 @@ void PageTable::createTableArrays(vector<int> bitsPerLevel)
     for (int i = bitsPerLevel.size() - 1; i >= 0; i--)
     {
         //This loop goes through each level and creates a mask for each level to extract the page number for that level
+        //We start at the end because its easier to build backwards when we already have the offset bits
         int currBit = bitsPerLevel.at(i); //Get the bit for that level
         // add the entry level counts
         aMask = 1; //initall mask
@@ -56,54 +57,78 @@ void PageTable::createTableArrays(vector<int> bitsPerLevel)
             aMask = aMask | 1;
         }
         // Shift into appropriate position
-        int leftShift = totalProcessedBits; //How many position do we have to 
-        aMask = aMask << leftShift; // aMask will become 0xF0
-        this->ShiftArr.at(i) = totalProcessedBits;
-        this->BitMaskArr.at(i) = aMask;
-        totalProcessedBits += currBit;
+        int leftShift = totalProcessedBits; //How many position do we have to shift by is our total process bits
+        aMask = aMask << leftShift; // aShift our mask to the left by the right amount of total bits
+        this->ShiftArr.at(i) = totalProcessedBits; //We add to the shifts vector by our total process bits which we shifted to the left by
+        this->BitMaskArr.at(i) = aMask; //We add our mask to our masks per level vector
+        totalProcessedBits += currBit; //Add to our total processed bits the current bit for the next level calculation
     }
     return;
 }
 
 Map *PageTable::searchMappedPfn(unsigned int virtualAddress)
 {
+    /*This function searches the pagenode tree for the virtual address full vpn by level
+    It delegates the function to search per level to the root page node
+    The root node is our starting node for page node
+    */
     return this->root->searchMappedPfn(virtualAddress);
 }
 void PageTable::insertMapForVpn2Pfn(unsigned int virtualAddress, int frame)
 {
+    /*
+    This function inserts a virtual address to our page table with a given frame number
+    This delegates the insert to the root node since thats the first page node in our tree pageTable
+    */
     this->root->insertMapForVpn2Pfn(virtualAddress, frame);
     return;
 }
 unsigned int PageTable::extractVPNFromVirtualAddress(unsigned int virtualAddress, unsigned int mask, unsigned int shift)
 {
+    /*This function extracts the the full virtual page number by shifting 
+    to the rightby the offset
+    */
     unsigned int shiftedAddress = virtualAddress >> shift;
     return shiftedAddress;
 }
 unsigned int PageTable::extractOffsetFromVirtualAddress(unsigned int virtualAddress)
 {
-    unsigned int fullMask = 0;
+    /*This function extracts the offset by masking the full virtual page number*/
+    unsigned int fullMask = 0; //Our initial mask
     for (unsigned int mask : this->BitMaskArr)
     {
+        //This loop iterates through all our masks ber level of our tree to add them into a full mask for the whole virtual page number
         fullMask += mask;
     }
-    return (~fullMask) & virtualAddress;
+    return (~fullMask) & virtualAddress; //We bitwise not the full vpn mask in order to get the offset mask then we bitwise and with our virtual address to get the offset
 }
 
 int PageTable::countTableEntries(PageNode *parent)
 {
+    /*
+    This function counts the number of entries in our page table starting from our root node
+    This takes in a node which is the parent and checks the allocated nodes recursively as well for
+    the entries that were allocated
+    */
     if (parent->leafMapArr != nullptr)
-    {
-        int leafLevelSize = this->entryCount.at(this->tableDepth);
+    { 
+        //Branch for a leaf node. In this case the mapp object array will not be nullptr
+        int leafLevelSize = this->entryCount.at(this->tableDepth); //Get entries allocated for theleaf node from vector
         return leafLevelSize;
     }
-    int nodeChildrenSize = this->entryCount.at(parent->depth);
-    int count = nodeChildrenSize;
+    //If its a page node at a level not a leaf we need to recurse through all its allocated children 
+    //and those that are not null as well
+    int nodeChildrenSize = this->entryCount.at(parent->depth);//get size of the allocated children array
+    int count = nodeChildrenSize; //How many children were allocated for this node
     for (int i = 0; i < nodeChildrenSize; i++)
     {
+        //This loop iterates through all the children to see which ones have an inserted childe to recurse through it to count its allocated entries
         if (parent->nextLevel[i] != nullptr)
         {
-            count = count + countTableEntries(parent->nextLevel[i]);
+            //If not pointer need to call function on that node
+            count = count + countTableEntries(parent->nextLevel[i]);//add our current node number of entries to the call on each child
         }
     }
+    //Once we havn recursed we return the total amount of entries
     return count;
 }

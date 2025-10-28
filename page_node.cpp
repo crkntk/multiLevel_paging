@@ -3,29 +3,43 @@
 #include "map.h"
 PageNode::PageNode(PageTable *pageTablePtr, int depth, int levelSize)
 {
-    this->PageTablePtr = pageTablePtr;
-    this->depth = depth;
+    /*
+    This is a constructor for our page node using the page table pointer to point back to our page tables
+    depth if the current depth of the node to be created
+    levelSize is the size of the children array allocated for the current level
+    */
+    this->PageTablePtr = pageTablePtr;//node points back to the page table
+    this->depth = depth; //depth of current node
     if (depth < pageTablePtr->tableDepth)
     {
-        this->nextLevel = new PageNode *[levelSize];
+        //This branch is to allocate the children for non leafnodes
+        this->nextLevel = new PageNode *[levelSize]; //allocate the array of pagenodes for the children of given level size
         for (int i = 0; i < levelSize; i++)
         {
+        //This loop instantiates all the children in the next level array we created earlier
             (this->nextLevel)[i] = nullptr;
         }
+        //instantiate the unused leafMappArr since its not a leafnode
         this->leafMapArr = nullptr;
     }
     else
     {
-        this->leafMapArr = new Map *[levelSize];
+        //This branch is to instantiate leaf nodes
+        this->leafMapArr = new Map *[levelSize]; //Create the map array for the leaf node of levelSize
         for (int i = 0; i < levelSize; i++)
         {
-            this->leafMapArr[i] = new Map();
+            //Instantiate a map object for each level array
+            this->leafMapArr[i] = new Map(); //map will instantiate attribute frame to -1 for invalid frames
         }
+        //Instantiate the unuused array nextLevel since its a leaf node
         this->nextLevel = nullptr;
     }
 }
 Map *PageNode::searchMappedPfn(unsigned int virtualAddress)
 {
+    /*
+    Search the page table tree
+    */
     int levelMask = (this->PageTablePtr->BitMaskArr).at(this->depth);
     int levelShift = (this->PageTablePtr->ShiftArr).at(this->depth);
     unsigned int shiftedAddress = this->extractVPNFromVirtualAddress(virtualAddress, levelMask, levelShift);
