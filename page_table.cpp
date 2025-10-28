@@ -5,7 +5,8 @@
 using namespace std;
 PageTable::PageTable(vector<int> bitsPerLevel, int bitSystem, int tableDepth)
 {
-    /*This constructor creates the page table initially with given bits containers to track the sizes of each level and 
+    /*
+    This constructor creates the page table initially with given bits containers to track the sizes of each level and 
     creates the vectors from the bits input vector and table depth
     */
     this->tableDepth = tableDepth; //Table depth
@@ -20,7 +21,7 @@ PageTable::PageTable(vector<int> bitsPerLevel, int bitSystem, int tableDepth)
         totalLevelCount += currBit; //Add the current bit to our total amount of bits for all levels
     }
     this->offset = bitSystem - totalLevelCount; //Calculate the offset bits by getting the total bits for the virtual address minus the bits for each level
-    this->createTableArrays(bitsPerLevel); //crate the table arrays to track the counts, bits per level, and masks
+    this->createTableArrays(bitsPerLevel); //Call function to create the table arrays to track the counts, bits per level, and masks
     this->root = new PageNode(this, 0, this->entryCount.at(0)); //Create root page node with the pointer back to the table, level of the node and how many entries that node should have which is in entry count
 }
 
@@ -69,7 +70,8 @@ void PageTable::createTableArrays(vector<int> bitsPerLevel)
 
 Map *PageTable::searchMappedPfn(unsigned int virtualAddress)
 {
-    /*This function searches the pagenode tree for the virtual address full vpn by level
+    /* 
+    This function searches the pagenode tree for the virtual address full vpn by level
     It delegates the function to search per level to the root page node
     The root node is our starting node for page node
     */
@@ -86,7 +88,8 @@ void PageTable::insertMapForVpn2Pfn(unsigned int virtualAddress, int frame)
 }
 unsigned int PageTable::extractVPNFromVirtualAddress(unsigned int virtualAddress, unsigned int mask, unsigned int shift)
 {
-    /*This function extracts the the full virtual page number by shifting 
+    /*
+    This function extracts the the full virtual page number by shifting 
     to the rightby the offset
     */
     unsigned int shiftedAddress = virtualAddress >> shift;

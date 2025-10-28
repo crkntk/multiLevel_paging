@@ -20,7 +20,7 @@ PageNode::PageNode(PageTable *pageTablePtr, int depth, int levelSize)
         //This loop instantiates all the children in the next level array we created earlier
             (this->nextLevel)[i] = nullptr;
         }
-        //instantiate the unused leafMappArr since its not a leafnode
+        //Instantiate the unused leafMappArr since its not a leafnode
         this->leafMapArr = nullptr;
     }
     else
@@ -53,12 +53,12 @@ Map *PageNode::searchMappedPfn(unsigned int virtualAddress)
         PageNode *targetNode = (this->nextLevel)[shiftedAddress]; //We access our children array of pointer for our page number
         if (targetNode != nullptr)
         {
-            //branch if a node is found in our children then we recursively call the found node on the next level
+            //Branch if a node is found in our children then we recursively call the found node on the next level
             return targetNode->searchMappedPfn(virtualAddress);
         }
         else
         {
-            //no children with the page number is found so we return a null pointer
+            //No children with the page number is found so we return a null pointer
             return nullptr;
         }
     }
@@ -68,7 +68,7 @@ Map *PageNode::searchMappedPfn(unsigned int virtualAddress)
         Map *targetMap = (this->leafMapArr)[shiftedAddress]; //look for page number in the leaf map object array
         if (targetMap && targetMap->frame >= 0)
         {
-        //since our map is based on invalid = -1 and valid >=0 then this is the branch for a valid map that is allocated. Safeguard check for a null object
+        //Since our map is based on invalid = -1 and valid >=0 then this is the branch for a valid map that is allocated. Safeguard check for a null object
             return targetMap;
         }
         else
