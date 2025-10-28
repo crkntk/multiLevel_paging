@@ -28,7 +28,6 @@ public:
     unsigned int extractVPNFromVirtualAddress(unsigned int virtualAddress, unsigned int mask, unsigned int shift); //Extract the full virtual page number 
     unsigned int extractOffsetFromVirtualAddress(unsigned int virtualAddress); //Extract the offset from the virtual address
     int countTableEntries(PageNode *parent);//Count the number of page table entries in our multilevel page table tree structure. Takes a page node which is the root
-
 private:
     void createTableArrays(vector<int> bitsPerLevel);//Function to create the dynamic arrays Bitmask, ShiftArr, entryCOunt
 };

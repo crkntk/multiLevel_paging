@@ -8,15 +8,13 @@
 #include <sstream>
 #include <vector>
 #include <cmath>
-#include <queue>
 #include <map>
 #include <set>
-#include <tuple>
 #include "page_table.h"
 #include "vaddr_tracereader.h"
 #include "log_helpers.h"
 #define BITSYSTEM 32     // The bit addresses we are working with. Here we have a 32 bit unsigned integer
-#define BITSTRINGBITS 16 // Number of bits available for bit string update for page replacment
+#define BITSTRINGBITS 16 // Number of bits available for bit string update for page replacement
 using namespace std;
 struct LoadedPage
 {
@@ -29,15 +27,15 @@ struct LoadedPage
 
 void updateBitStrings(map<unsigned int, LoadedPage *> &LoadedPagesMap, set<unsigned int> &LoadedIntervalPages, int bitStringLen)
 {
-    /*This function updates the loaded pages map bit string for each loaded page in the laoded pages map.
+    /*This function updates the loaded pages map bit string for each loaded page in the loaded pages map.
     The loaded pages interval is the set of the pages that were access during the bit string interval
-    The bit string length is also inputed order to specify the amount of bits available for the bit string.
-    We access our containers by refrence since we have to updates the bit string on the loaded pages
+    The bit string length is also inputted order to specify the amount of bits available for the bit string.
+    We access our containers by reference since we have to updates the bit string on the loaded pages
     */
     unsigned int mostSignificantBit = 1 << (bitStringLen - 1); // most significant bit for the length of our bit string
     for (auto &loadedPage : LoadedPagesMap)
     {
-        // This loop iterates through oru mappings and updates the string.
+        // This loop iterates through our mappings of loaded pages usig an iterator and updates the string.
         // If its not found in the interval set then we dont update the most significant bit to 1
         unsigned int currBitString = (loadedPage.second->bitString) >> 1; // shift our bit string
         if ((LoadedIntervalPages).find(loadedPage.first) != (LoadedIntervalPages).end())
@@ -55,7 +53,8 @@ void updateBitStrings(map<unsigned int, LoadedPage *> &LoadedPagesMap, set<unsig
 
 unsigned int getVictimPage(map<unsigned int, LoadedPage *> *LoadedPagesMap)
 {
-    /*This function looks for a page to replace when we need to have page replacement in our loading page simulation
+    /*
+    This function looks for a page to replace when we need to have page replacement in our loading page simulation
     It takes a pointer to our map with key: Virtual Page number, value: loaded page pointer
     Our bitstring with the lowest number is evicted and if pages have the same number then they
     are evicted based on which one has the greater last access attribute which is the last time it was accessed in the simulation
@@ -65,7 +64,7 @@ unsigned int getVictimPage(map<unsigned int, LoadedPage *> *LoadedPagesMap)
     LoadedPage *currPage;                           // The current page to compare to
     for (const auto &pagePair : *LoadedPagesMap)
     {
-        // This function iterates through our loaded pages map to find a page to evict based on bit string and last accessed
+        // This function iterates through our loaded pages map using an iterator to find a page to evict based on bit string and last accessed
         // Currently runs Theta(n) since it iterates through the whole list but with a better sorting algorithm and container redesign this should have a better runtime
         currPage = pagePair.second;
         if (pagePair.first == victimPage->VPN) // We want to skip the first page since we already have it
@@ -154,7 +153,7 @@ int main(int argc, char **argv)
         totalBits += currBit;
         if (currBit < 1)
         {
-            // check to see that our bits are always valid number greater than 1
+            // check to see that our bits are always valid number greater than 1 if not error and exit
             cout << "Level " << levelNumber << " page table must be at least 1 bit" << endl;
             exit(1);
         }
@@ -186,11 +185,11 @@ int main(int argc, char **argv)
     p2AddrTr mtrace;                         // trace object for extracting addresses
     FILE *ptrFile;                           // file pointer for function to extract addresses
     unsigned int vAddr;                      // our unsigned integer variable for addresses
-    int addressCount = 0;                    // Amount of addresses we have processes
-    ptrFile = fopen(fileName.c_str(), "rb"); // open file with rb sinc we are reading bytes
+    int addressCount = 0;                    // Amount of addresses we have processed
+    ptrFile = fopen(fileName.c_str(), "rb"); // open file with rb since we are reading bytes
     if (ptrFile == NULL)
     {
-        // check if file is valid and was opened
+        // check if file is valid and was opened if not print error and exit
         cout << "Unable to open <<" << fileName.c_str() << ">>" << endl;
         exit(1);
     }
@@ -278,9 +277,9 @@ int main(int argc, char **argv)
             {
                 //Extract page number for each level by using the levels mask and shift to extract it
                 //store in array for log function
-                unsigned int mask = mainTable->BitMaskArr.at(i);
-                int shift = mainTable->ShiftArr.at(i);
-                unsigned int levelVpn = mainTable->root->extractVPNFromVirtualAddress(vAddr, mask, shift);
+                unsigned int mask = mainTable->BitMaskArr.at(i); //get page table mask at level i
+                int shift = mainTable->ShiftArr.at(i);  //get page table shift at level i
+                unsigned int levelVpn = mainTable->root->extractVPNFromVirtualAddress(vAddr, mask, shift); //extract vpn using mask an shift
                 levelVpnArr[i] = levelVpn;
             }
             //log function to output the page numbers at each level and frame number using the translated address

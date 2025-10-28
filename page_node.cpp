@@ -30,9 +30,9 @@ PageNode::PageNode(PageTable *pageTablePtr, int depth, int levelSize)
         for (int i = 0; i < levelSize; i++)
         {
             //Instantiate a map object for each level array
-            this->leafMapArr[i] = new Map(); //map will instantiate attribute frame to -1 for invalid frames
+            this->leafMapArr[i] = new Map(); //Map will instantiate attribute frame to -1 for invalid frames
         }
-        //Instantiate the uunused array nextLevel since its a leaf node
+        //Instantiate the unused array nextLevel since its a leaf node
         this->nextLevel = nullptr;
     }
 }
