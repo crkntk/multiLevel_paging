@@ -1,6 +1,9 @@
 #include "map.h"
 
 Map::Map(){
-    // -1 is an invalid frame
+    /*
+    This is a constructor for a map object for the leaf node array in our page table
+    We instantiate our frame number -1 to represent an invalid frame
+    */
     this->frame = -1;
 }
