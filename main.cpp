@@ -108,7 +108,7 @@ int main(int argc, char **argv)
             processAll = false; // We dont process all addresses
             break;
         case 'f':
-            availableFrames = atoi(optarg); // Number of avialable frames
+            availableFrames = atoi(optarg); // Number of available frames
             break;
         case 'b':
             intervalNFU = atoi(optarg); // Interval extraction
@@ -172,7 +172,7 @@ int main(int argc, char **argv)
     if (logMode == "bitmasks")
     {
         // Branch for logging the masks at each level of our page table
-        unsigned int masksArray[mainTable->tableDepth + 1]; // We need a pointer for our loggin function so we build an array
+        unsigned int masksArray[mainTable->tableDepth + 1]; // We need a pointer for our logging function so we build an array
         for (int i = 0; i <= (mainTable->tableDepth); i++)
         {
             // build array pointer for logging our masks for each level of our page table
@@ -196,12 +196,12 @@ int main(int argc, char **argv)
     map<unsigned int, LoadedPage *> LoadedPagesMap; // Map to store our pages that have been loaded with information for updating and page replacement. Key:VPN, Value: Loaded page pointer
     set<unsigned int> LoadedIntervalPages;          // Set of pages loaded in given interval for page replacement
     int numPageHits = 0;                            // Variable for how many hits we have when we search for an address
-    int numPageRepl = 0;                            // How many page replacement have havppend
+    int numPageRepl = 0;                            // How many page replacement have happend
     int numFramesAllocated = 0;                     // How many frames have we allocated in our page table
     while (NextAddress(ptrFile, &mtrace) && (processAll || addressCount < numProcesses))
     {
         // This loop calls next addres function that reads an addres from the ptrFile and stores it in mtrace
-        // We check if we need to process all or only a certaing number of number of addresses porocessed that means that our addres count has to be
+        // We check if we need to process all or only a certain number of number of addresses processed that means that our addres count has to be
         // lower than the number of addresses to process
         addressCount += 1;                                                                                            // add to our total address processed
         bool pageReplacement = false;                                                                                 // Tells us if a page replacement need to happen
@@ -268,32 +268,46 @@ int main(int argc, char **argv)
         // Logging for our virtual addresses output input arguments
         if (logMode == "va2pa")
         {
+            //logs our translated phsyical address
             log_va2pa(vAddr, translatedAdd);
         }
         else if (logMode == "vpns_pfn")
         {
-            unsigned int levelVpnArr[mainTable->tableDepth + 1];
+            //logs the virtual page number for each level alogn with the frame
+            unsigned int levelVpnArr[mainTable->tableDepth + 1];//create and array of size of the table. Plus one since we are 0 indexed
             for (int i = 0; i <= mainTable->tableDepth; ++i)
             {
+                //Extract page number for eadch level by usint the levels mask and shift to extract it
+                //store in array for log function
                 unsigned int mask = mainTable->BitMaskArr.at(i);
                 int shift = mainTable->ShiftArr.at(i);
                 unsigned int levelVpn = mainTable->root->extractVPNFromVirtualAddress(vAddr, mask, shift);
                 levelVpnArr[i] = levelVpn;
             }
+            //log function to output the page numbers at each level and frame number using the translated address
+            //The translated address only has to be shifted to the right by the offset to get the frame number
             log_vpns_pfn(mainTable->tableDepth + 1, levelVpnArr, translatedAdd >> mainTable->offset);
         }
         else if (logMode == "vpn2pfn_pr")
         {
+            //Log the vpn, pfn, replaced victim’s vpn and bitstring if page replacement along with its hits flag for current address
             log_mapping(VPN, translatedAdd >> mainTable->offset, victimPageVPN, vicitmPageBitstring, pageHit);
         }
         else if (logMode == "offset")
         {
-            print_num_inHex(mainTable->extractOffsetFromVirtualAddress(vAddr));
+            //Log the offset of the current virtual address. We extract the offset from the virtual address
+            print_num_inHex(mainTable->extractOffsetFromVirtualAddress(vAddr)); //Pass to function to to log as hex number
         }
     }
     if (logMode == "summary")
     {
-        int numEntries = mainTable->countTableEntries(mainTable->root);
+        /*Log summary statistics
+            include the page size, number of addresses processed, hit
+            and miss rates for pagetable walk, number of page replacements,
+            number of frames allocated, total number of page table entries
+        */
+        int numEntries = mainTable->countTableEntries(mainTable->root); //Extract the number of entries in the page table we crated
+        //we pass the page size by using the number of offset bits power to the two. This shows the page size
         log_summary(pow(2, mainTable->offset), numPageRepl, numPageHits, addressCount, numFramesAllocated, numEntries);
     }
     return 0;

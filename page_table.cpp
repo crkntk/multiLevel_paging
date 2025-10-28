@@ -4,48 +4,59 @@
 using namespace std;
 PageTable::PageTable(vector<int> bitsPerLevel, int bitSystem, int tableDepth)
 {
-    this->tableDepth = tableDepth;
-    this->currFrameNum = 0;
-    int totalLevelCount = 0;
-    this->bitSystem = bitSystem;
+    /*This constructor creates the page table intitally with given bits containers to track the sizes of each level and 
+    creates the vectors from the bits input vector and table depth
+    */
+    this->tableDepth = tableDepth; //Table depth
+    this->currFrameNum = 0; //current frame for first map object
+    int totalLevelCount = 0; //How many bits in total allowed. Need for offset calculation
+    this->bitSystem = bitSystem; //The bit system or bits available for virtuall address
     for (int i = 0; i < bitsPerLevel.size(); i++)
     {
-        int currBit = bitsPerLevel.at(i);
-        this->entryCount.push_back(pow(2, currBit));
-        totalLevelCount += currBit;
+        //This loop get the bit per level to calculate the entry level amount of entries
+        int currBit = bitsPerLevel.at(i); //get current bit from vector
+        this->entryCount.push_back(pow(2, currBit)); // Get teh entry count by get 2^current bit and store in our per level entry count
+        totalLevelCount += currBit; //Add the current bit to our total amount of bits for all levels
     }
-    this->offset = bitSystem - totalLevelCount;
-    this->createTableArrays(bitsPerLevel);
-    this->root = new PageNode(this, 0, this->entryCount.at(0));
-    // need to create masks
+    this->offset = bitSystem - totalLevelCount; //Calculate the offset bits by getting the total bits for the virtual address minus the bits for each level
+    this->createTableArrays(bitsPerLevel); //crate the table arrays to track the counts, bits per level, and masks
+    this->root = new PageNode(this, 0, this->entryCount.at(0)); //Create root page node with the pointer back to the table, level of the node and how many entries that node should have which is in entry count
 }
 
 void PageTable::createTableArrays(vector<int> bitsPerLevel)
 {
-    this->ShiftArr.resize(bitsPerLevel.size());
-    this->BitMaskArr.resize(bitsPerLevel.size());
-    int totalProcessedBits = this->offset;
-    unsigned int aMask = 1;
+    /*
+    This function creates page table arrays using the dynamic array bits perl level that
+    has the amount of bits allowed for that current level
+    */
+    this->ShiftArr.resize(bitsPerLevel.size()); //Allocate size for the shifts array per level
+    this->BitMaskArr.resize(bitsPerLevel.size()); //Allocate size for the masks array per level
+    int totalProcessedBits = this->offset; // We start off by making the full vpn mask to get offset later
+    unsigned int aMask = 1;//create initial mask bit with 1
     for (int b = 1; b <= totalProcessedBits; b++)
     {
+        //This loop creates the mask by shifting 1 and bit wise or to add a 1 at the start
+        //We do it for hte offset amount to get the full vpn mask
         aMask = aMask << 1;
         aMask = aMask | 1;
     }
-    this->fullVpnMask = aMask;
+    this->fullVpnMask = aMask; //store vpn mask
     for (int i = bitsPerLevel.size() - 1; i >= 0; i--)
     {
-        int currBit = bitsPerLevel.at(i);
+        //This loop goes through each level and creates a mask for each level to extract the page number for that level
+        int currBit = bitsPerLevel.at(i); //Get the bit for that level
         // add the entry level counts
-        aMask = 1;
-        unsigned int numOfMaskBits = currBit;
+        aMask = 1; //initall mask
+        unsigned int numOfMaskBits = currBit; //How many bits we need to mask
         /* after the following loop, aMask will become 0xF */
         for (int b = 1; b < numOfMaskBits; b++)
         {
+            //Again we loop to create our mask for the length of the bits we want to mask by using shift and or
             aMask = aMask << 1;
             aMask = aMask | 1;
         }
-        // Shift into appropriate position, for this example, shift to left by 4 bits
-        int leftShift = totalProcessedBits;
+        // Shift into appropriate position
+        int leftShift = totalProcessedBits; //How many position do we have to 
         aMask = aMask << leftShift; // aMask will become 0xF0
         this->ShiftArr.at(i) = totalProcessedBits;
         this->BitMaskArr.at(i) = aMask;
