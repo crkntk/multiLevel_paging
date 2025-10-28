@@ -16,7 +16,7 @@ public:
     int currFrameNum;   //Current frame number for the tree to assign frames and keep track of available frames
     int tableDepth;     //Depth of table indexed at 0 for the root node
     int offset;     //The amount of bits allocated for the offset
-    int bitSystem;  //The type of system we are working with means the avialable bits for the virtual address simulation
+    int bitSystem;  //The type of system we are working with means the available bits for the virtual address simulation
     unsigned int fullVpnMask;   //Full mask to mask our vpn and extract offset
     vector<int> BitMaskArr; //Vector to store the number of bits for each level of our tree
     vector<int> ShiftArr; //Vector to store the shift needed to extract the page number at this level
@@ -26,7 +26,7 @@ public:
     void insertMapForVpn2Pfn(unsigned int virtualAddress, int frame); //Insert a virtual address into our page table using the frame number for the map
     unsigned int extractVPNFromVirtualAddress(unsigned int virtualAddress, unsigned int mask, unsigned int shift); //Extract the full virtual page number 
     unsigned int extractOffsetFromVirtualAddress(unsigned int virtualAddress); //Extract the offset from the virtual address
-    int countTableEntries(PageNode *parent);//Count the number of page table entries in our multilevle page table tree structure. Takes a page node which is the root
+    int countTableEntries(PageNode *parent);//Count the number of page table entries in our multilevel page table tree structure. Takes a page node which is the root
 
 private:
     void createTableArrays(vector<int> bitsPerLevel);//Function to create the dynamic arrays Bitmask, ShiftArr, entryCOunt

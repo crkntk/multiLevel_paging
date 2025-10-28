@@ -32,7 +32,7 @@ PageNode::PageNode(PageTable *pageTablePtr, int depth, int levelSize)
             //Instantiate a map object for each level array
             this->leafMapArr[i] = new Map(); //map will instantiate attribute frame to -1 for invalid frames
         }
-        //Instantiate the unuused array nextLevel since its a leaf node
+        //Instantiate the uunused array nextLevel since its a leaf node
         this->nextLevel = nullptr;
     }
 }
@@ -100,7 +100,7 @@ void PageNode::insertMapForVpn2Pfn(unsigned int virtualAddress, int frame)
         else
         {
             //Branch for when we need to create a new childe node in that array since its a null pointer in this case
-            int nextLevelDepth = this->depth + 1; //calculate next level of treee
+            int nextLevelDepth = this->depth + 1; //calculate next level of tree
             int nextLevelCount = (this->PageTablePtr->entryCount).at(nextLevelDepth);//Get the size of the children of the next level
             (this->nextLevel)[shiftedAddress] = new PageNode(this->PageTablePtr, nextLevelDepth, nextLevelCount);//We instantiate and assign our current nodes child in its next level array
             return ((this->nextLevel)[shiftedAddress])->insertMapForVpn2Pfn(virtualAddress, frame); //We move to the next level of the inserted node
@@ -109,7 +109,7 @@ void PageNode::insertMapForVpn2Pfn(unsigned int virtualAddress, int frame)
     else
     {
         //This branch is for if we are at the leaf node of our page table
-        //Since our Map array is completely instantiated with valid and invalid flags all we need to do is assigne the frame to the map object
+        //Since our Map array is completely instantiated with valid and invalid flags all we need to do is assign the frame to the map object
         Map *targetMap = (this->leafMapArr)[shiftedAddress]; //Get map object from the nodes map objects array with the page number
         targetMap->frame = frame; //Assign the frame number we in our map object frame number
     }

@@ -20,7 +20,7 @@
 using namespace std;
 struct LoadedPage
 {
-    /*This structure is to keep track of the loaded pages and attributes for pagereplacement*/
+    /*This structure is to keep track of the loaded pages and attributes for page replacement*/
     unsigned int VPN;       // Page's virtual page number
     int frameNum;           // Page physical frame number
     unsigned int bitString; // Bit string to keep track of aging in the current interval
@@ -55,7 +55,7 @@ void updateBitStrings(map<unsigned int, LoadedPage *> &LoadedPagesMap, set<unsig
 
 unsigned int getVictimPage(map<unsigned int, LoadedPage *> *LoadedPagesMap)
 {
-    /*This function looks for a page to replace when we neecd to have page replacement in our loading page simulation
+    /*This function looks for a page to replace when we need to have page replacement in our loading page simulation
     It takes a pointer to our map with key: Virtual Page number, value: loaded page pointer
     Our bitstring with the lowest number is evicted and if pages have the same number then they
     are evicted based on which one has the greater last access attribute which is the last time it was accessed in the simulation
@@ -65,8 +65,8 @@ unsigned int getVictimPage(map<unsigned int, LoadedPage *> *LoadedPagesMap)
     LoadedPage *currPage;                           // The current page to compare to
     for (const auto &pagePair : *LoadedPagesMap)
     {
-        // This function iterates thhrough our loaded pages map to find a page to evict based on bit string and last accessed
-        // Currently runs Theta(n) since it iterates through the whole list but with a better sorting algorithm and container redisign this should have a better runtime
+        // This function iterates through our loaded pages map to find a page to evict based on bit string and last accessed
+        // Currently runs Theta(n) since it iterates through the whole list but with a better sorting algorithm and container redesign this should have a better runtime
         currPage = pagePair.second;
         if (pagePair.first == victimPage->VPN) // We want to skip the first page since we already have it
         {
@@ -74,7 +74,7 @@ unsigned int getVictimPage(map<unsigned int, LoadedPage *> *LoadedPagesMap)
         }
         if (currPage->bitString < victimPage->bitString)
         {
-            // Compare bit strings and change the vicitim page if a lower bit string is found
+            // Compare bit strings and change the victim page if a lower bit string is found
             victimPage = &(*currPage);
         }
         else if ((currPage->bitString == victimPage->bitString) && (currPage->lastAccessTime < victimPage->lastAccessTime))
@@ -87,7 +87,7 @@ unsigned int getVictimPage(map<unsigned int, LoadedPage *> *LoadedPagesMap)
 }
 int main(int argc, char **argv)
 {
-    /*This is the main entry of our program. It simulates demand paging for virtual memory mechanism with page replacemnt */
+    /*This is the main entry of our program. It simulates demand paging for virtual memory mechanism with page replacement */
     // Set default values for arguments extracted
     bool processAll = true;       // Flag to process all addresses in trace file
     int numProcesses = 0;         // Number of addresses to Process
@@ -141,7 +141,7 @@ int main(int argc, char **argv)
     }
     int idx = optind;
     vector<int> bitsPerLevel; // vector to store how many bits per level do we need
-    // getting file name and instantiate string line and a stream to read each line frome the file
+    // getting file name and instantiate string line and a stream to read each line from the file
     string fileName = argv[idx]; // get file name
     int tableDepth = -1;         // Initialize table depth to one lower since we will add a level bit later. Table depth is root starting at 0
     int currBit;                 // The current bit being extracted
@@ -160,7 +160,7 @@ int main(int argc, char **argv)
         }
         bitsPerLevel.push_back(currBit); // store our bit
         tableDepth += 1;                 // add to our table depth. It is by index
-        levelNumber += 1;                // What level we are in for error output loggin purposes
+        levelNumber += 1;                // What level we are in for error output loging purposes
     }
     if (totalBits > 28)
     {
@@ -197,7 +197,7 @@ int main(int argc, char **argv)
     map<unsigned int, LoadedPage *> LoadedPagesMap; // Map to store our pages that have been loaded with information for updating and page replacement. Key:VPN, Value: Loaded page pointer
     set<unsigned int> LoadedIntervalPages;          // Set of pages loaded in given interval for page replacement
     int numPageHits = 0;                            // Variable for how many hits we have when we search for an address
-    int numPageRepl = 0;                            // How many page replacement have happend
+    int numPageRepl = 0;                            // How many page replacement have happened
     int numFramesAllocated = 0;                     // How many frames have we allocated in our page table
     while (NextAddress(ptrFile, &mtrace) && (processAll || addressCount < numProcesses))
     {
@@ -216,7 +216,7 @@ int main(int argc, char **argv)
         LoadedIntervalPages.insert(VPN);                                                                              // We first insert into our loaded pages set to avoid any conflicts with page replacement
         if (intervalUpdate)
         {
-            // Branch to update our bitstrings for the current interval. Bitstringbits is the number of bits availbable for our bitstring
+            // Branch to update our bitstrings for the current interval. Bitstringbits is the number of bits available for our bitstring
             updateBitStrings(LoadedPagesMap, LoadedIntervalPages, BITSTRINGBITS);
             LoadedIntervalPages.clear(); // clear our set for next interval
         }
@@ -224,7 +224,7 @@ int main(int argc, char **argv)
         if (targetMap != nullptr)
         {
             // If we return a map object in our search on our page table then it was found
-            pageHit = true;                                                                                              // set address hit flage to ture
+            pageHit = true;                                                                                              // set address hit flage to true
             numPageHits += 1;                                                                                            // increase number of hits
             LoadedPagesMap[VPN]->lastAccessTime = addressCount;                                                          // Updated our last access time in our loaded pages map to amount of addresses processed so far
             translatedAdd = (targetMap->frame << mainTable->offset) | mainTable->extractOffsetFromVirtualAddress(vAddr); // We use our page table frame with our virtual address offset to get our physical translated address
@@ -236,7 +236,7 @@ int main(int argc, char **argv)
             int insertedFrame; // the frame number inserted. This could be a page replacement
             if (mainTable->currFrameNum < availableFrames)
             {
-                // Bring if we are still withing the range of our availble frames for our page table
+                // Bring if we are still withing the range of our available frames for our page table
                 numFramesAllocated += 1;                                        // Increase our frames allocated
                 mainTable->insertMapForVpn2Pfn(vAddr, mainTable->currFrameNum); // Insert teh virtual address with the frame
                 insertedFrame = mainTable->currFrameNum;                        // set inserted frame number to the frame inserted
@@ -246,37 +246,37 @@ int main(int argc, char **argv)
             {
                 // If our available frames are not within the range then we need to trigger a page replacement
                 numPageRepl += 1;                                                             // Increase the number of page replacements
-                victimPageVPN = getVictimPage(&LoadedPagesMap);                               // Find a page to replace vpn in our pagetable using the laoded pages and bitstrings and last access times
+                victimPageVPN = getVictimPage(&LoadedPagesMap);                               // Find a page to replace vpn in our pagetable using the loaded pages and bitstrings and last access times
                 LoadedPage *victimPage = LoadedPagesMap[victimPageVPN];                       // get the victim page from our loaded pages map
                 vicitmPageBitstring = victimPage->bitString;                                  // Get the victim page bit string for logging
-                victimMap = mainTable->searchMappedPfn(victimPage->VPN << mainTable->offset); // Search page table for vicitme frame map structure to get the frame number to replace
+                victimMap = mainTable->searchMappedPfn(victimPage->VPN << mainTable->offset); // Search page table for victim frame map structure to get the frame number to replace
                 mainTable->insertMapForVpn2Pfn(vAddr, victimPage->frameNum);                  // Insert new page with the victim frames number
                 insertedFrame = victimPage->frameNum;                                         // save the inserted replaced frame number
-                victimMap->frame = -1;                                                        // Invalidate the victime frames map structure in page table. -1 means its invalid
+                victimMap->frame = -1;                                                        // Invalidate the victim frames map structure in page table. -1 means its invalid
                 LoadedPagesMap.erase(victimPageVPN);                                          // erase the vpn from our loaded pages mapp
             }
-            // Created a loadded page object for hte new address that was inserted
+            // Created a loaded page object for the new address that was inserted
             LoadedPagesMap[VPN] = new LoadedPage{
                 VPN,                      // virtual page number
                 insertedFrame,            // frame that was inserted
                 1 << (BITSTRINGBITS - 1), // default value for our bit string
                 addressCount              // for last access is the current address count
             };
-            translatedAdd = (insertedFrame << mainTable->offset) | mainTable->extractOffsetFromVirtualAddress(vAddr); // Translation of our inserted address using fram number and the extracted offset
+            translatedAdd = (insertedFrame << mainTable->offset) | mainTable->extractOffsetFromVirtualAddress(vAddr); // Translation of our inserted address using frame number and the extracted offset
         }
         // Logging for our virtual addresses output input arguments
         if (logMode == "va2pa")
         {
-            //logs our translated phsyical address
+            //logs our translated physical address
             log_va2pa(vAddr, translatedAdd);
         }
         else if (logMode == "vpns_pfn")
         {
-            //logs the virtual page number for each level alogn with the frame
+            //logs the virtual page number for each level along with the frame
             unsigned int levelVpnArr[mainTable->tableDepth + 1];//create and array of size of the table. Plus one since we are 0 indexed
             for (int i = 0; i <= mainTable->tableDepth; ++i)
             {
-                //Extract page number for eadch level by usint the levels mask and shift to extract it
+                //Extract page number for each level by using the levels mask and shift to extract it
                 //store in array for log function
                 unsigned int mask = mainTable->BitMaskArr.at(i);
                 int shift = mainTable->ShiftArr.at(i);

@@ -5,13 +5,13 @@
 using namespace std;
 PageTable::PageTable(vector<int> bitsPerLevel, int bitSystem, int tableDepth)
 {
-    /*This constructor creates the page table intitally with given bits containers to track the sizes of each level and 
+    /*This constructor creates the page table initially with given bits containers to track the sizes of each level and 
     creates the vectors from the bits input vector and table depth
     */
     this->tableDepth = tableDepth; //Table depth
     this->currFrameNum = 0; //current frame for first map object
     int totalLevelCount = 0; //How many bits in total allowed. Need for offset calculation
-    this->bitSystem = bitSystem; //The bit system or bits available for virtuall address
+    this->bitSystem = bitSystem; //The bit system or bits available for virtual address
     for (unsigned int i = 0; i < bitsPerLevel.size(); i++)
     {
         //This loop get the bit per level to calculate the entry level amount of entries
@@ -130,6 +130,6 @@ int PageTable::countTableEntries(PageNode *parent)
             count = count + countTableEntries(parent->nextLevel[i]);//add our current node number of entries to the call on each child
         }
     }
-    //Once we havn recursed we return the total amount of entries
+    //Once we have recursed we return the total amount of entries
     return count;
 }
