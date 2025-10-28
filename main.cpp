@@ -1,3 +1,4 @@
+// Name: Carlos Reyes REDID: 131068259
 #include <stdio.h>
 #include <unistd.h>
 #include <pthread.h>
@@ -204,16 +205,14 @@ int main(int argc, char **argv)
         // We check if we need to process all or only a certain number of number of addresses processed that means that our addres count has to be
         // lower than the number of addresses to process
         addressCount += 1;                                                                                            // add to our total address processed
-        bool pageReplacement = false;                                                                                 // Tells us if a page replacement need to happen
         bool pageHit = false;                                                                                         // If there was a hit searching the page table
         bool intervalUpdate = (addressCount % intervalNFU) == 0;                                                      // This is to flag if we need to do a bit string update which means current interval has ended
         Map *victimMap = nullptr;                                                                                     // The victim map for page replacement
-        unsigned int victimPageVPN = -1;                                                                              // Set defailt value for a page replacement vpn
-        unsigned int vicitmPageBitstring = 0;                                                                         // set default value for page replacemnt
+        unsigned int victimPageVPN = -1;                                                                              // Set default value for a page replacement vpn
+        unsigned int vicitmPageBitstring = 0;                                                                         // set default value for page replacement
         vAddr = mtrace.addr;                                                                                          // Get the current address
         unsigned int VPN = mainTable->extractVPNFromVirtualAddress(vAddr, mainTable->fullVpnMask, mainTable->offset); // Extract the virtual page number using the offset and vpn mask
-        unsigned int translatedAdd;                                                                                   // Variable for translated address to phsyical
-        unsigned int offsetHex = mainTable->extractOffsetFromVirtualAddress(vAddr);                                   // Offset for virtual Address
+        unsigned int translatedAdd;                                                                                   // Variable for translated address to physical
         LoadedIntervalPages.insert(VPN);                                                                              // We first insert into our loaded pages set to avoid any conflicts with page replacement
         if (intervalUpdate)
         {

@@ -1,3 +1,4 @@
+// Name: Carlos Reyes REDID: 131068259
 #include <cmath>
 #include "page_table.h"
 #include <vector>
@@ -11,7 +12,7 @@ PageTable::PageTable(vector<int> bitsPerLevel, int bitSystem, int tableDepth)
     this->currFrameNum = 0; //current frame for first map object
     int totalLevelCount = 0; //How many bits in total allowed. Need for offset calculation
     this->bitSystem = bitSystem; //The bit system or bits available for virtuall address
-    for (int i = 0; i < bitsPerLevel.size(); i++)
+    for (unsigned int i = 0; i < bitsPerLevel.size(); i++)
     {
         //This loop get the bit per level to calculate the entry level amount of entries
         int currBit = bitsPerLevel.at(i); //get current bit from vector
@@ -50,13 +51,13 @@ void PageTable::createTableArrays(vector<int> bitsPerLevel)
         aMask = 1; //initall mask
         unsigned int numOfMaskBits = currBit; //How many bits we need to mask
         /* after the following loop, aMask will become 0xF */
-        for (int b = 1; b < numOfMaskBits; b++)
+        for (unsigned int b = 1; b < numOfMaskBits; b++)
         {
             //Again we loop to create our mask for the length of the bits we want to mask by using shift and or
             aMask = aMask << 1;
             aMask = aMask | 1;
         }
-        // Shift into appropriate position
+        //Shift into appropriate position for our mask
         int leftShift = totalProcessedBits; //How many position do we have to shift by is our total process bits
         aMask = aMask << leftShift; // aShift our mask to the left by the right amount of total bits
         this->ShiftArr.at(i) = totalProcessedBits; //We add to the shifts vector by our total process bits which we shifted to the left by

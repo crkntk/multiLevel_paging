@@ -1,3 +1,4 @@
+// Name: Carlos Reyes REDID: 131068259
 #include <vector>
 #include "page_node.h"
 #include "map.h"
@@ -5,7 +6,7 @@ using namespace std;
 #ifndef PAGETABLE_H
 #define PAGETABLE_H
 /*This structure is our page table structure for our multilevel page table
-It stores all attributes needed to build page table and inset and find virtual addreses
+It stores all attributes needed to build page table and inset and find virtual address
 It store a pointer to the root node that is the first level of our tree page table
 */
 class PageTable

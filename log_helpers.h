@@ -1,3 +1,4 @@
+// Name: Carlos Reyes REDID: 131068259
 #ifndef LOG_HELPERS_H
 #define LOG_HELPERS_H
 
